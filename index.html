@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agence Mille feuilles – Missionen 4.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EEF7; --card:#FFFFFF; --ink:#14213D; --muted:#5A6785;
+  --signal:#FFC914; --bleu:#2F6FDE; --rouge:#EF3E36; --vert:#12A150; --line:#C9D3E6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0F1830;--card:#1B2748;--ink:#EEF2FF;--muted:#A8B3CF;--line:#33436B;--bleu:#5C8FF0}
+}
+:root[data-theme="dark"]{--bg:#0F1830;--card:#1B2748;--ink:#EEF2FF;--muted:#A8B3CF;--line:#33436B;--bleu:#5C8FF0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;font-size:18px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1,h2,.disp{font-family:"Bungee","Arial Black",Impact,sans-serif;font-weight:400;letter-spacing:.5px;margin:0}
+header.top{background:var(--ink);color:#fff;border-radius:0 0 22px 22px;padding:18px 16px 22px}
+:root[data-theme="dark"] header.top{background:#070D1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{background:#070D1E}}
+.top h1{font-size:clamp(26px,6vw,44px);line-height:1}
+.top h1 span{display:inline-block;background:var(--signal);color:#14213D;padding:0 8px;transform:rotate(-2deg)}
+.top p{margin:8px 0 0;color:#C9D3E6}
+.agentbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.agentbar input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #33436B;background:#1B2748;color:#fff;width:150px}
+.pts{font-family:"Bungee",sans-serif;background:var(--signal);color:#14213D;padding:4px 12px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.mission{position:relative;text-align:left;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px;box-shadow:5px 5px 0 var(--ink);transition:transform .1s}
+.mission:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.mission .em{font-size:40px}
+.mission .ttl{font-family:"Bungee",sans-serif;font-size:19px;display:block;margin:4px 0}
+.mission .pg{color:var(--muted);font-size:15px}
+.stamp{position:absolute;top:10px;right:10px;border:3px solid var(--rouge);color:var(--rouge);font-family:"Bungee",sans-serif;font-size:13px;padding:2px 6px;transform:rotate(12deg);border-radius:6px}
+.back{background:none;border:2px solid var(--line);border-radius:10px;padding:6px 12px;margin:12px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tabs button{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:6px 14px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button.duel{border-color:var(--rouge)}
+.tabs button.duel.on{background:var(--rouge);color:#fff}
+.panel{background:var(--card);border-radius:18px;padding:18px;border:2px solid var(--line);min-height:260px}
+.prompt{font-size:24px;font-weight:700;margin:6px 0 4px}
+.hint{color:var(--muted);font-size:16px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:20px}
+.opt.ok{background:var(--vert);border-color:var(--vert);color:#fff}
+.opt.no{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.say{border:none;background:var(--bleu);color:#fff;border-radius:999px;padding:4px 12px;font-size:16px;margin-left:6px;vertical-align:middle}
+.go{border:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;margin-top:14px;font-weight:700}
+.big{font-size:64px;line-height:1.1}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--signal)}
+table.kids{border-collapse:collapse;width:100%;margin:10px 0;font-size:17px}
+.tscroll{overflow-x:auto}
+table.kids th,table.kids td{border:2px solid var(--line);padding:6px 8px;text-align:left}
+table.kids th{background:var(--ink);color:var(--bg)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bin{border:3px dashed var(--line);border-radius:14px;padding:10px;min-height:120px}
+.bin b{display:block;font-family:"Bungee",sans-serif;font-size:15px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:6px 12px}
+.chip.sel{background:var(--signal);color:#14213D}
+.chip.placed{opacity:.9;border-color:var(--vert)}
+.build{min-height:52px;border-bottom:3px solid var(--ink);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;font-size:20px}
+.sacgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.sacitem{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;text-align:center;font-size:15px}
+.sacitem span{display:block;font-size:34px}
+.sacitem.sel{border-color:var(--bleu);background:var(--bleu);color:#fff}
+.sacitem.ok{background:var(--vert);color:#fff;border-color:var(--vert)}
+.sacitem.no{background:var(--rouge);color:#fff;border-color:var(--rouge)}
+.bodywrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+svg.agent{width:230px;max-width:100%;flex:none}
+svg.agent .p{cursor:pointer;stroke:#14213D;stroke-width:2.5}
+svg.agent .p:hover{filter:brightness(1.12)}
+svg.agent .flash{fill:#12A150 !important}
+svg.agent .wrong{fill:#EF3E36 !important}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.score button{border:3px solid var(--ink);border-radius:14px;background:var(--bg);padding:10px}
+.score .n{font-family:"Bungee",sans-serif;font-size:38px;display:block}
+.duelcard{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px;font-size:21px;min-height:120px}
+.duelcard .fr{font-weight:700;font-size:24px;display:block;margin-bottom:6px}
+.flip{background:var(--ink);color:var(--bg);border-radius:18px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:700;text-align:center;padding:16px;border:none;width:100%}
+.note{font-size:14px;color:var(--muted);margin-top:20px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.6) rotate(12deg);opacity:0}100%{transform:scale(1) rotate(12deg);opacity:1}}
+.stamp.new{animation:pop .4s ease-out}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:0">
+  <h1>Agence <span>Mille feuilles</span></h1>
+  <p>Top secret: 6 Französisch-Missionen. Jede Mission gibt Punkte und einen Stempel.</p>
+  <div class="agentbar">
+    <label for="agent">Agent:</label><input id="agent" maxlength="14" placeholder="Codename">
+    <label for="boss">gegen:</label><input id="boss" maxlength="14" placeholder="Chefin">
+    <span class="pts" id="pts">0 Punkte</span>
+  </div>
+</div></header>
+<main class="wrap" id="app"></main>
+
+<script>
+/* ---------- Speicher & Sprache ---------- */
+const S = {pts:0, done:{}, agent:"", boss:"", duel:[0,0]};
+try{Object.assign(S, JSON.parse(localStorage.getItem("amf")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("amf",JSON.stringify(S))}catch(e){}}
+function addPts(n){S.pts+=n;save();document.getElementById("pts").textContent=S.pts+" Punkte"}
+let frVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();frVoice=v.find(x=>/fr-CH/i.test(x.lang))||v.find(x=>/fr-FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang))||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(frVoice)u.voice=frVoice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const sayBtn=t=>`<button class="say" data-say="${t.replace(/"/g,"&quot;")}" aria-label="Vorlesen">🔊 hören</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)speak(b.dataset.say)});
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+const agentName=()=>S.agent||"Agent", bossName=()=>S.boss||"Chefin";
+$("#agent").value=S.agent;$("#boss").value=S.boss;
+$("#agent").oninput=e=>{S.agent=e.target.value;save()};
+$("#boss").oninput=e=>{S.boss=e.target.value;save()};
+addPts(0);
+
+/* ---------- Daten ---------- */
+const KIDS=[
+ {n:"Léa",g:"f",a:9,v:"Bienne",h:"la danse",e:"💃"},
+ {n:"Noah",g:"m",a:10,v:"Genève",h:"le foot",e:"⚽"},
+ {n:"Emma",g:"f",a:11,v:"Fribourg",h:"le piano",e:"🎹"},
+ {n:"Luca",g:"m",a:10,v:"Sion",h:"les jeux vidéo",e:"🎮"},
+ {n:"Zoé",g:"f",a:9,v:"Neuchâtel",h:"le judo",e:"🥋"}
+];
+const LIKE=[["🍕","la pizza"],["🍫","le chocolat"],["🐶","les chiens"],["🎮","les jeux vidéo"],["🥦","les brocolis"],["⚽","le foot"],["📚","l'école"],["🕷️","les araignées"]];
+const LV=[["❤️❤️","J'adore","ich liebe"],["❤️","J'aime","ich mag"],["👎","Je n'aime pas","ich mag nicht"],["🤮","Je déteste","ich hasse"]];
+const JOUER=[
+ ["⚽","foot","au foot","a"],["🏀","basket","au basket","a"],["🎾","tennis","au tennis","a"],["🃏","cartes","aux cartes","a"],["♟️","échecs","aux échecs","a"],["🎮","console","à la console","a"],
+ ["🎹","piano","du piano","d"],["🎸","guitare","de la guitare","d"],["🥁","batterie","de la batterie","d"],["🎻","violon","du violon","d"],["🪈","flûte","de la flûte","d"],["🎺","trompette","de la trompette","d"]
+];
+const FAIS=[["🚴","du vélo","Velo fahren"],["🥋","du judo","Judo"],["⛷️","du ski","Ski fahren"],["🛹","du skate","Skateboard fahren"],["🏊","de la natation","Schwimmen"],["💃","de la danse","Tanzen"],["🤸","de la gym","Turnen"],["🧗","de l'escalade","Klettern"]];
+const SAC=[["⚽","un ballon"],["🎾","une raquette"],["🍎","une pomme"],["📘","un livre"],["🧢","une casquette"],["👟","des baskets"],["🕶️","des lunettes"],["🩱","un maillot de bain"],["🍌","une banane"],["📱","un téléphone"],["🔑","une clé"],["🥤","une gourde"]];
+const BODY=[["tete","la tête","Kopf"],["cheveux","les cheveux","Haare"],["yeux","les yeux","Augen"],["nez","le nez","Nase"],["bouche","la bouche","Mund"],["oreilles","les oreilles","Ohren"],["bras","le bras","Arm"],["main","la main","Hand"],["ventre","le ventre","Bauch"],["jambe","la jambe","Bein"],["pied","le pied","Fuss"]];
+const MOTS=[
+ ["das Hobby","le hobby"],["der Sport","le sport"],["das Musikinstrument","l'instrument"],["spielen","jouer"],["machen","faire"],["ich mag","j'aime"],["ich liebe","j'adore"],["ich mag nicht","je n'aime pas"],
+ ["der Ball","le ballon"],["die Tasche","le sac"],["in meiner Tasche hat es","dans mon sac il y a"],["der Freund","le copain"],["die Freundin","la copine"],["ich heisse","je m'appelle"],["ich bin 10 Jahre alt","j'ai dix ans"],
+ ["ich wohne in","j'habite à"],["der Kopf","la tête"],["die Hand","la main"],["der Fuss","le pied"],["das Bein","la jambe"],["der Bauch","le ventre"],["die Augen","les yeux"],["oft","souvent"],["am Wochenende","le week-end"],["mit","avec"],["und","et"],["aber","mais"]
+];
+
+/* ---------- Bausteine ---------- */
+function quiz(el,qs,id){
+  let i=0,sc=0;qs=shuf(qs).slice(0,8);
+  const step=()=>{
+    if(i>=qs.length)return finish(el,id,sc,qs.length);
+    const q=qs[i];
+    el.innerHTML=`<div class="prog"><i style="width:${i/qs.length*100}%"></i></div>
+      ${q.big?`<div class="big">${q.big}</div>`:""}
+      <div class="prompt">${q.p} ${q.say?sayBtn(q.say):""}</div>${q.h?`<div class="hint">${q.h}</div>`:""}
+      <div class="opts">${shuf(q.o).map(o=>`<button class="opt">${o}</button>`).join("")}</div><div id="fb"></div>`;
+    if(q.say&&q.auto)speak(q.say);
+    el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      el.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("ok")});
+      const right=b.textContent===q.a;if(right){sc++;addPts(1)}else b.classList.add("no");
+      speak(q.a.replace(/_+/g,""));
+      el.querySelector("#fb").innerHTML=`<p>${right?"✅ Parfait !":"❌ Presque. Richtig: <b>"+q.a+"</b>"}</p><button class="go">Weiter</button>`;
+      el.querySelector(".go").onclick=()=>{i++;step()};
+    });
+  };step();
+}
+function finish(el,id,sc,max){
+  const was=S.done[id];S.done[id]=Math.max(S.done[id]||0,sc);save();
+  el.innerHTML=`<div class="big">🕵️</div><h2>Mission erfüllt!</h2><p>${sc} von ${max} richtig${!was?" – Stempel verdient!":""}</p><button class="go" id="again">Nochmal</button>`;
+  el.querySelector("#again").onclick=()=>openMission(id,curTab);
+}
+function builder(el,sentences,id){
+  let i=0,sc=0;const list=shuf(sentences).slice(0,5);
+  const step=()=>{
+    if(i>=list.length)return finish(el,id,sc,list.length);
+    const [de,fr]=list[i];const words=fr.split(" ");let built=[];
+    el.innerHTML=`<div class="prog"><i style="width:${i/list.length*100}%"></i></div>
+      <div class="hint">Bau den Code-Satz:</div><div class="prompt">${de}</div>
+      <div class="build" aria-live="polite"></div><div class="chips"></div>
+      <button class="go" id="chk">Prüfen</button> <button class="back" id="clr">Löschen</button><div id="fb"></div>`;
+    const draw=()=>{
+      el.querySelector(".build").innerHTML=built.map(w=>`<span>${words[w]}</span>`).join(" ");
+      el.querySelector(".chips").innerHTML=shufOrder.map(k=>built.includes(k)?"":`<button class="chip" data-k="${k}">${words[k]}</button>`).join("");
+      el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{built.push(+c.dataset.k);draw()});
+    };
+    const shufOrder=shuf(words.map((_,k)=>k));draw();
+    el.querySelector("#clr").onclick=()=>{built=[];draw()};
+    el.querySelector("#chk").onclick=()=>{
+      const ok=built.map(k=>words[k]).join(" ")===fr;
+      if(ok){sc++;addPts(2)}
+      speak(fr);
+      el.querySelector("#fb").innerHTML=`<p>${ok?"✅ Code geknackt!":"❌ Richtig wäre: <b>"+fr+"</b>"}</p><button class="go">Weiter</button>`;
+      el.querySelector("#fb .go").onclick=()=>{i++;step()};
+    };
+  };step();
+}
+let curTab=0;
+function duel(el,cards){
+  const draw=()=>{
+    el.innerHTML=`<div class="score">
+      <button data-p="0"><span class="n">${S.duel[0]}</span>${agentName()} +1</button>
+      <button data-p="1"><span class="n">${S.duel[1]}</span>${bossName()} +1</button></div>
+      <div class="duelcard" id="dc"><span class="hint" style="color:inherit">Karte ziehen – wer richtig antwortet, tippt auf seinen Punkt.</span></div>
+      <button class="go" id="next">Karte ziehen</button> <button class="back" id="rst">Punkte auf 0</button>`;
+    el.querySelectorAll(".score button").forEach(b=>b.onclick=()=>{S.duel[+b.dataset.p]++;save();draw()});
+    el.querySelector("#rst").onclick=()=>{S.duel=[0,0];save();draw()};
+    el.querySelector("#next").onclick=()=>{
+      const c=typeof cards==="function"?cards():cards[Math.floor(Math.random()*cards.length)];
+      el.querySelector("#dc").innerHTML=`<span class="fr">${c[0]} ${c[2]?sayBtn(c[2]):""}</span>${c[1]}`;
+    };
+  };draw();
+}
+
+/* ---------- Missionen ---------- */
+const kidQ=()=>{const qs=[];KIDS.forEach(k=>{
+  const pr=k.g==="f"?"Elle":"Il";
+  qs.push({p:`Qui a ${k.a} ans et habite à ${k.v} ?`,say:`Qui a ${k.a} ans et habite à ${k.v} ?`,h:"Wer ist so alt und wohnt dort? Schau in die Tabelle.",o:KIDS.map(x=>x.n),a:k.n});
+  qs.push({p:`${k.n} : ${pr} aime…`,h:"Was mag das Kind?",o:shuf(KIDS.filter(x=>x!==k)).slice(0,2).map(x=>x.h).concat(k.h),a:k.h});
+  qs.push({p:`Quel âge a ${k.n} ?`,say:`Quel âge a ${k.n} ?`,h:"Wie alt?",o:[`${pr} a ${k.a} ans.`,`${pr} a ${k.a+2} ans.`,`${pr} s'appelle ${k.a} ans.`],a:`${pr} a ${k.a} ans.`});
+});return qs};
+const table=()=>`<div class="tscroll"><table class="kids"><tr><th></th><th>Nom</th><th>Âge</th><th>Ville</th><th>Il/Elle aime</th></tr>${KIDS.map(k=>`<tr><td>${k.e}</td><td>${k.n}</td><td>${k.a} ans</td><td>${k.v}</td><td>${k.h}</td></tr>`).join("")}</table></div>`;
+
+const MISSIONS=[
+ {id:"kids",emoji:"🗂️",title:"Die Agenten-Kartei",page:"MF S. 19 · Tabelle mit Kindern",
+  modes:[
+   ["Kartei lesen",el=>{el.innerHTML=`<p>Lies die geheime Kartei. Tipp auf 🔊 zum Hören.</p>${table()}${KIDS.map(k=>`<p>${k.e} ${k.g==="f"?"Elle":"Il"} s'appelle ${k.n}. ${sayBtn(`${k.g==="f"?"Elle":"Il"} s'appelle ${k.n}. ${k.g==="f"?"Elle":"Il"} a ${k.a} ans. ${k.g==="f"?"Elle":"Il"} habite à ${k.v}. ${k.g==="f"?"Elle":"Il"} aime ${k.h}.`)}</p>`).join("")}`}],
+   ["Quiz",el=>{el.innerHTML="";const d=document.createElement("div");el.innerHTML=table();el.appendChild(d);quiz(d,kidQ(),"kids")}],
+   ["Sätze bauen",el=>builder(el,[["Ich heisse Luca.","Je m'appelle Luca."],["Sie ist 9 Jahre alt.","Elle a neuf ans."],["Er wohnt in Genf.","Il habite à Genève."],["Ich bin 10 Jahre alt.","J'ai dix ans."],["Sie mag den Tanz.","Elle aime la danse."],["Wie heisst du?","Comment tu t'appelles ?"]],"kids")]
+  ],
+  duel:[["Comment tu t'appelles ?","Antworte mit: Je m'appelle …","Comment tu t'appelles ?"],["Quel âge as-tu ?","Antworte mit: J'ai … ans.","Quel âge as-tu ?"],["Où habites-tu ?","Antworte mit: J'habite à …","Où habites-tu ?"],["Geheimagent","Beschreibe ein Kind aus der Kartei auf Französisch (Il/Elle a … ans, il/elle aime …). Der andere rät, wer es ist."],["Erfinde ein Kind","Sag 3 Sätze über ein erfundenes Kind. Der andere wiederholt einen davon."]]},
+
+ {id:"aime",emoji:"❤️",title:"Liebt er's oder hasst er's?",page:"MF S. 21 · J'aime, j'adore",
+  modes:[
+   ["Skala",el=>{el.innerHTML=`<p>So stark mag man etwas:</p>${LV.map(l=>`<p style="font-size:24px">${l[0]} <b>${l[1]}</b> <span class="hint">– ${l[2]}</span> ${sayBtn(l[1]+" la pizza")}</p>`).join("")}<p class="hint">Vor Vokal wird je → j' : j'aime, j'adore.</p>`}],
+   ["Quiz",el=>{const qs=[];LIKE.forEach(([e,w])=>{const l=LV[Math.floor(Math.random()*4)];qs.push({big:e+" "+l[0],p:"Was sagt der Agent?",o:LV.map(x=>`${x[1]} ${w}.`),a:`${l[1]} ${w}.`})});
+     LV.forEach(l=>qs.push({p:`«${l[1]}» heisst…`,say:l[1],o:LV.map(x=>x[2]),a:l[2]}));quiz(el,qs,"aime")}]
+  ],
+  duel:()=>{const [e,w]=LIKE[Math.floor(Math.random()*LIKE.length)];return [`${e} Tu aimes ${w} ?`,"Antworte ehrlich mit j'adore / j'aime / je n'aime pas / je déteste. Der andere rät vorher, was du sagst!",`Tu aimes ${w} ?`]}},
+
+ {id:"jouer",emoji:"🎸",title:"Sport oder Musik?",page:"MF S. 26 · jouer à / jouer de",
+  modes:[
+   ["Sortieren",el=>{let sel=null,placed=0;const items=shuf(JOUER);
+     el.innerHTML=`<p><b>jouer à</b> = Sport & Spiele · <b>jouer de</b> = Instrumente.<br><span class="hint">Tippe ein Wort, dann die richtige Kiste.</span></p><div class="chips" id="pool">${items.map((x,k)=>`<button class="chip" data-k="${k}">${x[0]} ${x[1]}</button>`).join("")}</div>
+     <div class="bins"><button class="bin" data-b="a"><b>jouer à…</b><div class="chips"></div></button><button class="bin" data-b="d"><b>jouer de…</b><div class="chips"></div></button></div><div id="fb" class="hint"></div>`;
+     el.querySelectorAll("#pool .chip").forEach(c=>c.onclick=()=>{el.querySelectorAll("#pool .chip").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel=c});
+     el.querySelectorAll(".bin").forEach(b=>b.onclick=()=>{if(!sel)return;const it=items[+sel.dataset.k];
+       if(it[3]===b.dataset.b){b.querySelector(".chips").insertAdjacentHTML("beforeend",`<span class="chip placed">${it[0]} ${it[2]}</span>`);speak("je joue "+it[2]);sel.remove();sel=null;addPts(1);placed++;el.querySelector("#fb").textContent="✅";if(placed===items.length)setTimeout(()=>finish(el,"jouer",items.length,items.length),900)}
+       else{el.querySelector("#fb").textContent="❌ Andere Kiste! Ist das ein Instrument?"}})}],
+   ["Lückensatz",el=>quiz(el,JOUER.map(x=>({big:x[0],p:`Je joue ___ ${x[1]}.`,h:"au / à la / aux oder du / de la?",o:shuf(["au","à la","aux","du","de la"].filter(o=>o!==x[2].replace(" "+x[1],""))).slice(0,2).concat(x[2].replace(" "+x[1],"")),a:x[2].replace(" "+x[1],"")})),"jouer")]
+  ],
+  duel:()=>{const x=JOUER[Math.floor(Math.random()*JOUER.length)];return ["🎭 Pantomime",`Spiel heimlich vor: ${x[0]} (${x[1]}). Der andere muss auf Französisch sagen: Tu joues ${x[2]} !`]}},
+
+ {id:"fais",emoji:"🎒",title:"Der verdächtige Rucksack",page:"MF S. 29 · je fais… / dans mon sac il y a",
+  modes:[
+   ["Je fais…",el=>quiz(el,FAIS.map(x=>({big:x[0],p:"Je fais…",h:x[2],o:shuf(FAIS.filter(y=>y!==x)).slice(0,2).map(y=>y[1]).concat(x[1]),a:x[1]})),"fais")],
+   ["Rucksack-Gedächtnis",el=>{const inSac=shuf(SAC).slice(0,4);let sec=7;
+     el.innerHTML=`<p>Präg dir ein, was im Rucksack ist! Noch <b id="t">${sec}</b> Sekunden.</p><div class="sacgrid">${inSac.map(s=>`<div class="sacitem"><span>${s[0]}</span>${s[1]}</div>`).join("")}</div>`;
+     speak("Dans mon sac il y a "+inSac.map(s=>s[1]).join(", "));
+     const iv=setInterval(()=>{sec--;const t=el.querySelector("#t");if(!t){clearInterval(iv);return}t.textContent=sec;if(sec<=0){clearInterval(iv);ask()}},1000);
+     const ask=()=>{const pool=shuf(SAC).slice(0,0);const all=shuf([...inSac,...shuf(SAC.filter(s=>!inSac.includes(s))).slice(0,5)]);const chosen=new Set();
+       el.innerHTML=`<p>Was war im Rucksack? Tippe 4 Sachen an.</p><div class="sacgrid">${all.map((s,k)=>`<button class="sacitem" data-k="${k}"><span>${s[0]}</span>${s[1]}</button>`).join("")}</div><button class="go" id="chk">Rucksack öffnen</button><div id="fb"></div>`;
+       el.querySelectorAll(".sacitem").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;chosen.has(k)?chosen.delete(k):chosen.add(k);b.classList.toggle("sel");speak(all[k][1])});
+       el.querySelector("#chk").onclick=()=>{let sc=0;el.querySelectorAll(".sacitem").forEach(b=>{const s=all[+b.dataset.k];b.classList.remove("sel");if(inSac.includes(s)){b.classList.add("ok");if(chosen.has(+b.dataset.k))sc++}else if(chosen.has(+b.dataset.k))b.classList.add("no")});
+         addPts(sc);S.done.fais=Math.max(S.done.fais||0,sc);save();
+         el.querySelector("#fb").innerHTML=`<p>${sc}/4 gefunden. Sag jetzt laut: <b>Dans mon sac il y a ${inSac.map(s=>s[1]).join(", ")}.</b> ${sayBtn("Dans mon sac il y a "+inSac.map(s=>s[1]).join(", "))}</p><button class="go">Neuer Rucksack</button>`;
+         el.querySelector("#fb .go").onclick=()=>openMission("fais",1)}};}]
+  ],
+  duel:[["🎒 Kofferpacken","Dans mon sac il y a… – abwechselnd kommt immer ein Gegenstand dazu. Wer einen vergisst, gibt dem anderen einen Punkt."],["🎭 Je fais…","Mach eine Sportart vor. Der andere sagt: Tu fais du/de la … !"],["🔍 Verhör","Frag: Qu'est-ce que tu fais le week-end ? – Antwort mit Je fais …","Qu'est-ce que tu fais le week-end ?"]]},
+
+ {id:"corps",emoji:"🤖",title:"Robo-Agent scannen",page:"MF S. 33 · Körperteile",
+  modes:[
+   ["Scannen",el=>{let order=shuf(BODY),i=0,sc=0;
+     el.innerHTML=`<div class="bodywrap">${agentSvg()}<div style="flex:1;min-width:200px"><div class="hint">Tippe auf:</div><div class="prompt" id="bp"></div><div id="fb" class="hint"></div><div class="prog" style="margin-top:14px"><i id="bprog" style="width:0"></i></div></div></div>`;
+     const show=()=>{if(i>=order.length)return finish(el,"corps",sc,order.length);el.querySelector("#bp").innerHTML=order[i][1]+" "+sayBtn(order[i][1]);speak(order[i][1]);el.querySelector("#bprog").style.width=i/order.length*100+"%"};
+     let tries=0;
+     el.querySelectorAll(".p").forEach(p=>p.onclick=()=>{const want=order[i][0],got=p.dataset.part;const parts=el.querySelectorAll(`[data-part="${got}"]`);
+       if(got===want){parts.forEach(x=>x.classList.add("flash"));if(tries===0){sc++;addPts(1)}setTimeout(()=>parts.forEach(x=>x.classList.remove("flash")),500);tries=0;i++;el.querySelector("#fb").textContent="✅ "+BODY.find(b=>b[0]===got)[2];setTimeout(show,500)}
+       else{tries++;parts.forEach(x=>x.classList.add("wrong"));setTimeout(()=>parts.forEach(x=>x.classList.remove("wrong")),400);el.querySelector("#fb").textContent="Das ist "+BODY.find(b=>b[0]===got)[1]+" – such weiter!";speak(BODY.find(b=>b[0]===got)[1])}});
+     show()}],
+   ["Quiz",el=>quiz(el,BODY.map(b=>({p:`${b[1]}`,say:b[1],auto:true,h:"Was heisst das?",o:shuf(BODY.filter(x=>x!==b)).slice(0,2).map(x=>x[2]).concat(b[2]),a:b[2]})),"corps")]
+  ],
+  duel:()=>{const b=BODY[Math.floor(Math.random()*BODY.length)];const sim=Math.random()<.65;const art=b[1].startsWith("les")?"tes":b[1].startsWith("la")?"ta":"ton";const w=b[1].replace(/^(le|la|les) /,"");const t=(sim?"Jacques a dit : ":"")+`touche ${art} ${w} !`;
+    return ["🫵 "+t,sim?"Beide berühren das Körperteil – wer zuerst richtig ist, bekommt den Punkt.":"Achtung: ohne «Jacques a dit» – wer sich bewegt, gibt einen Punkt ab!",t]}},
+
+ {id:"mots",emoji:"🔐",title:"Geheimcode-Wörter",page:"MF S. 51 · Wörtli",
+  modes:[
+   ["Karten",el=>{let i=0,front=true;const list=shuf(MOTS);const draw=()=>{const [de,fr]=list[i];el.innerHTML=`<button class="flip" id="fl">${front?de:fr}<span class="hint" style="color:inherit;font-size:15px;font-weight:400;margin-top:8px">${front?"Tippen zum Umdrehen":"auf Französisch"}</span></button><p>${i+1} / ${list.length} ${!front?sayBtn(fr):""}</p><button class="back" id="pv">Zurück</button> <button class="go" id="nx">Nächste</button>`;
+     el.querySelector("#fl").onclick=()=>{front=!front;draw();if(!front)speak(fr)};el.querySelector("#nx").onclick=()=>{i=(i+1)%list.length;front=true;draw()};el.querySelector("#pv").onclick=()=>{i=(i-1+list.length)%list.length;front=true;draw()}};draw()}],
+   ["Quiz DE → FR",el=>quiz(el,MOTS.map(m=>({p:m[0],h:"Wie heisst das auf Französisch?",o:shuf(MOTS.filter(x=>x!==m)).slice(0,2).map(x=>x[1]).concat(m[1]),a:m[1]})),"mots")],
+   ["Hören → DE",el=>quiz(el,MOTS.map(m=>({p:"🎧 Was hörst du?",say:m[1],auto:true,o:shuf(MOTS.filter(x=>x!==m)).slice(0,2).map(x=>x[0]).concat(m[0]),a:m[0]})),"mots")]
+  ],
+  duel:()=>{const m=MOTS[Math.floor(Math.random()*MOTS.length)];return ["⚡ "+m[0],`Blitzrunde: Wer zuerst das französische Wort sagt! (Lösung versteckt: tippe 🔊)`,m[1]]}}
+];
+
+function agentSvg(){
+  const c={skin:"#FFD7B0",suit:"#2F6FDE",hair:"#14213D",leg:"#14213D"};
+  return `<svg class="agent" viewBox="0 0 200 330" role="img" aria-label="Agent zum Antippen">
+   <rect x="92" y="100" width="16" height="14" fill="${c.skin}"/>
+   <rect class="p" data-part="bras" x="36" y="116" width="24" height="82" rx="11" fill="${c.suit}"/>
+   <rect class="p" data-part="bras" x="140" y="116" width="24" height="82" rx="11" fill="${c.suit}"/>
+   <rect class="p" data-part="jambe" x="70" y="200" width="26" height="92" rx="10" fill="${c.leg}"/>
+   <rect class="p" data-part="jambe" x="104" y="200" width="26" height="92" rx="10" fill="${c.leg}"/>
+   <rect class="p" data-part="ventre" x="62" y="110" width="76" height="96" rx="16" fill="${c.suit}"/>
+   <circle class="p" data-part="main" cx="48" cy="210" r="13" fill="${c.skin}"/>
+   <circle class="p" data-part="main" cx="152" cy="210" r="13" fill="${c.skin}"/>
+   <ellipse class="p" data-part="pied" cx="80" cy="302" rx="22" ry="11" fill="#EF3E36"/>
+   <ellipse class="p" data-part="pied" cx="120" cy="302" rx="22" ry="11" fill="#EF3E36"/>
+   <ellipse class="p" data-part="oreilles" cx="60" cy="64" rx="9" ry="14" fill="${c.skin}"/>
+   <ellipse class="p" data-part="oreilles" cx="140" cy="64" rx="9" ry="14" fill="${c.skin}"/>
+   <circle class="p" data-part="tete" cx="100" cy="62" r="40" fill="${c.skin}"/>
+   <path class="p" data-part="cheveux" d="M60 58 Q62 16 100 18 Q138 16 140 58 Q124 36 100 38 Q76 36 60 58Z" fill="${c.hair}"/>
+   <circle class="p" data-part="yeux" cx="85" cy="58" r="7" fill="#fff"/><circle cx="85" cy="58" r="3" fill="#14213D" pointer-events="none"/>
+   <circle class="p" data-part="yeux" cx="115" cy="58" r="7" fill="#fff"/><circle cx="115" cy="58" r="3" fill="#14213D" pointer-events="none"/>
+   <path class="p" data-part="nez" d="M100 64 L92 80 L108 80Z" fill="#F4A97A"/>
+   <path class="p" data-part="bouche" d="M84 88 Q100 102 116 88Z" fill="#EF3E36"/>
+  </svg>`;
+}
+
+/* ---------- Navigation ---------- */
+function home(){
+  $("#app").innerHTML=`<div class="grid">${MISSIONS.map(m=>`<button class="mission" data-id="${m.id}"><span class="em">${m.emoji}</span><span class="ttl">${m.title}</span><span class="pg">${m.page}</span>${S.done[m.id]?`<span class="stamp">Erledigt</span>`:""}</button>`).join("")}</div>
+  <p class="note">🔊 Die Vorlesefunktion nutzt die französische Stimme des Geräts. Wörter und Beispiele sind an die Themen von Mille feuilles 4.1 angelehnt, nicht aus dem Heft übernommen.</p>`;
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>openMission(b.dataset.id,0));
+}
+function openMission(id,tab){
+  const m=MISSIONS.find(x=>x.id===id);curTab=tab;
+  $("#app").innerHTML=`<button class="back" id="bk">← Zur Zentrale</button><h2>${m.emoji} ${m.title}</h2><div class="hint">${m.page}</div>
+   <div class="tabs">${m.modes.map((md,k)=>`<button data-t="${k}" class="${k===tab?"on":""}">${md[0]}</button>`).join("")}<button data-t="duel" class="duel ${tab==="duel"?"on":""}">⚔️ Duell zu zweit</button></div><div class="panel" id="pn"></div>`;
+  $("#bk").onclick=home;
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>openMission(id,b.dataset.t==="duel"?"duel":+b.dataset.t));
+  const pn=$("#pn");
+  if(tab==="duel")duel(pn,m.duel);else m.modes[tab][1](pn);
+}
+home();
+</script>
+</body>
+</html>
