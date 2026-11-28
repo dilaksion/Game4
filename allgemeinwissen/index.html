@@ -5,18 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Universalgelehrt</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: Karteikasten — ein Spielerkopf mit XP-Leiste, darunter Kategorie-Karteikarten mit farbigen Reitern; Quiz als einzelne große Karte. */
 :root{
   --paper:#E7ECEE; --card:#FFFFFF; --ink:#0E1E2B; --muted:#536373; --line:#C8D2D8;
   --accent:#3346D3; --accent-ink:#FFFFFF; --gold:#B87D00; --ok:#1C8550; --bad:#C3321D;
   --ok-bg:#E3F4EA; --bad-bg:#FBE7E3; --track:#D5DDE2;
-  --f-display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
-  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  /* Nur Systemschriften: keine externen Anfragen, keine Datenübertragung an Dritte */
+  --f-display:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#0C131A; --card:#15202A; --ink:#E5EDF2; --muted:#93A3B1; --line:#2A3946;
@@ -126,6 +124,11 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.1
 .missed li{margin-bottom:8px}
 .missed li span{color:var(--muted)}
 @media (max-width:480px){.rgrid{grid-template-columns:1fr 1fr 1fr}.rgrid b{font-size:18px}.qcard{padding:20px 16px}}
+.privacy{max-width:720px;margin:0 auto}
+.privacy h2{font-size:28px;margin:6px 0 14px}
+.privacy h3{font-size:18px;margin:22px 0 6px}
+.privacy p,.privacy li{max-width:65ch}
+.privacy .ph{background:var(--bad-bg);padding:0 4px;border-radius:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -158,6 +161,8 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.1
     </div>
     <div class="cards" id="cards"></div>
     <div class="reset">
+      <button class="linkbtn" id="btnPrivacy">Datenschutz</button>
+      <span aria-hidden="true">·</span>
       <button class="linkbtn" id="btnReset">Fortschritt zurücksetzen</button>
       <span id="resetConfirm" hidden>Wirklich alles löschen? <button class="btn danger" id="btnResetYes">Ja, löschen</button> <button class="btn" id="btnResetNo">Abbrechen</button></span>
     </div>
@@ -179,6 +184,28 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.1
       <div id="qFeedback" aria-live="polite"></div>
       <div class="next" id="qNext"></div>
     </div>
+  </section>
+
+  <!-- Datenschutz -->
+  <section id="privacy" class="privacy" hidden>
+    <button class="btn" id="btnPrivacyBack">← Zurück</button>
+    <h2>Datenschutzerklärung</h2>
+    <h3>Verantwortlich</h3>
+    <p><span class="ph">[Vor- und Nachname]</span><br><span class="ph">[Kontakt, z. B. E-Mail-Adresse]</span></p>
+    <h3>Kurzfassung</h3>
+    <p>Diese App erhebt selbst keine personenbezogenen Daten. Es gibt kein Konto, keine Cookies, kein Tracking, keine Analyse-Tools und keine Werbung. Schriftarten und alle anderen Inhalte sind in die Seite eingebettet. Die App lädt nichts von Drittanbietern nach.</p>
+    <h3>Spielstand auf deinem Gerät</h3>
+    <p>Dein Fortschritt (XP, Level, gemeisterte Kategorien, Fehlerkiste) wird ausschließlich im lokalen Speicher (localStorage) deines Browsers abgelegt. Diese Daten verlassen dein Gerät nicht und sind für uns nicht einsehbar. Du kannst sie jederzeit über „Fortschritt zurücksetzen“ oder durch Löschen der Websitedaten im Browser entfernen.</p>
+    <h3>Hosting und Server-Protokolle</h3>
+    <p>Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Daten, insbesondere deine IP-Adresse, Datum und Uhrzeit des Zugriffs sowie Browserangaben. Das ist erforderlich, um die Seite auszuliefern und den Betrieb abzusichern (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <ul>
+      <li>Bei Aufruf über <b>GitHub Pages</b> ist der Anbieter GitHub, Inc. (USA). Es gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</li>
+      <li>Bei Aufruf über <b>claude.ai</b> ist der Anbieter Anthropic. Es gilt die <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Anthropic</a>.</li>
+    </ul>
+    <p>Bei Anbietern in den USA kann eine Übermittlung in ein Drittland stattfinden. Auf diese Verarbeitung haben wir keinen Einfluss.</p>
+    <h3>Deine Rechte</h3>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Datenübertragbarkeit sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Da wir selbst keine Daten über dich speichern, wende dich zu Server-Protokollen bitte direkt an den jeweiligen Hosting-Anbieter.</p>
+    <p class="eyebrow">Stand: November 2026</p>
   </section>
 
   <!-- Ergebnis -->
@@ -420,7 +447,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let toastT;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
-function show(view){["home","quiz","result"].forEach(v=>$(v).hidden=v!==view);window.scrollTo(0,0);}
+function show(view){["home","quiz","result","privacy"].forEach(v=>$(v).hidden=v!==view);window.scrollTo(0,0);}
 
 // ---------- Startseite ----------
 function renderHeader(){
@@ -461,6 +488,8 @@ $("cards").addEventListener("click",e=>{
 });
 $("btnMix").onclick=()=>start("mix");
 $("btnReview").onclick=()=>start("review");
+$("btnPrivacy").onclick=()=>show("privacy");
+$("btnPrivacyBack").onclick=()=>show("home");
 $("btnReset").onclick=()=>{$("resetConfirm").hidden=false;};
 $("btnResetNo").onclick=()=>{$("resetConfirm").hidden=true;};
 $("btnResetYes").onclick=()=>{S=freshState();save();$("resetConfirm").hidden=true;renderHome();toast("Fortschritt gelöscht");};
