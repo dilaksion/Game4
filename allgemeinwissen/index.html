@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Universalgelehrt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: Karteikasten — ein Spielerkopf mit XP-Leiste, darunter Kategorie-Karteikarten mit farbigen Reitern; Quiz als einzelne große Karte. */
+:root{
+  --paper:#E7ECEE; --card:#FFFFFF; --ink:#0E1E2B; --muted:#536373; --line:#C8D2D8;
+  --accent:#3346D3; --accent-ink:#FFFFFF; --gold:#B87D00; --ok:#1C8550; --bad:#C3321D;
+  --ok-bg:#E3F4EA; --bad-bg:#FBE7E3; --track:#D5DDE2;
+  --f-display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0C131A; --card:#15202A; --ink:#E5EDF2; --muted:#93A3B1; --line:#2A3946;
+  --accent:#8492FF; --accent-ink:#0C131A; --gold:#F0B53A; --ok:#45C484; --bad:#FF7461;
+  --ok-bg:#12301F; --bad-bg:#3A1A15; --track:#23313D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0C131A; --card:#15202A; --ink:#E5EDF2; --muted:#93A3B1; --line:#2A3946;
+  --accent:#8492FF; --accent-ink:#0C131A; --gold:#F0B53A; --ok:#45C484; --bad:#FF7461;
+  --ok-bg:#12301F; --bad-bg:#3A1A15; --track:#23313D; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.1}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+/* Kopf */
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;padding-bottom:20px;border-bottom:2px solid var(--ink)}
+.brand h1{font-size:clamp(34px,7vw,58px);font-weight:800;letter-spacing:-.02em}
+.brand p{margin:4px 0 0;color:var(--muted);max-width:42ch}
+.player{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;min-width:0;flex:1 1 280px;max-width:380px}
+.lvl{grid-row:span 2;width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:28px;position:relative}
+.lvl small{position:absolute;top:-6px;font:700 10px/1 var(--f-body);letter-spacing:.1em;background:var(--accent);color:var(--accent-ink);padding:3px 6px;border-radius:4px}
+.ptitle{font-family:var(--f-display);font-weight:800;font-size:20px}
+.xpbar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s ease}
+.xptext{grid-column:2;font-size:13px;color:var(--muted)}
+
+/* Statistik */
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 6px;color:var(--muted);font-size:15px}
+.stats b{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+
+/* Sondermodi */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0 30px}
+.mode{display:flex;gap:14px;align-items:center;text-align:left;background:transparent;border:2px solid var(--ink);border-radius:10px;padding:14px 16px}
+.mode:hover{background:var(--card)}
+.mode .sym{font-family:var(--f-display);font-weight:800;font-size:26px;width:44px;height:44px;flex:none;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--paper)}
+.mode strong{display:block;font-family:var(--f-display);font-size:18px;color:var(--ink)}
+.mode span{font-size:14px;color:var(--muted)}
+.mode[disabled]{opacity:.45;cursor:not-allowed}
+
+/* Karteikarten */
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sechead h2{font-size:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 16px}
+.cat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tab{position:absolute;top:-24px;left:-1px;height:24px;padding:0 12px;border-radius:8px 8px 0 0;background:var(--c);color:#fff;font:700 12px/24px var(--f-mono);letter-spacing:.08em}
+.cat h3{font-size:21px}
+.cat .meta{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.crown{position:absolute;top:12px;right:12px;font:700 11px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:2px solid var(--gold);border-radius:4px;padding:4px 6px;transform:rotate(4deg)}
+.pips{display:flex;gap:3px}
+.pips i{flex:1;height:5px;border-radius:2px;background:var(--track)}
+.pips i.on{background:var(--c)}
+.cat .btns{display:flex;gap:8px;margin-top:auto}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:8px;padding:8px 12px;font-weight:700;font-size:15px}
+.btn:hover{background:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{opacity:.88;background:var(--ink)}
+.cat .btns .btn{flex:1;padding:8px 6px}
+.reset{margin-top:36px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.linkbtn{background:none;border:none;text-decoration:underline;color:var(--muted);padding:0}
+.danger{border-color:var(--bad);color:var(--bad)}
+
+/* Quiz */
+.quiz{max-width:720px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c,var(--accent))}
+.lives{font-size:14px;color:var(--muted)}
+.progress{display:flex;gap:4px;margin-bottom:10px}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--track)}
+.progress i.ok{background:var(--ok)} .progress i.bad{background:var(--bad)} .progress i.cur{background:var(--ink)}
+.timer{height:4px;background:var(--track);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;background:var(--accent);width:100%}
+.timer.low i{background:var(--bad)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px 20px}
+.qnum{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.qtext{font-family:var(--f-display);font-weight:500;font-size:clamp(21px,4.4vw,28px);line-height:1.25;margin:8px 0 20px}
+.answers{display:grid;gap:10px}
+.ans{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--paper);border:2px solid transparent;border-radius:10px;padding:12px 14px;font-size:17px}
+.ans:hover:not([disabled]){border-color:var(--ink)}
+.ans kbd{font:500 13px/1 var(--f-mono);width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.ans[disabled]{cursor:default}
+.ans.right{border-color:var(--ok);background:var(--ok-bg)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.ans.dim{opacity:.55}
+.feedback{margin-top:18px;padding:14px 16px;border-radius:10px;border-left:5px solid var(--fb,var(--ok));background:var(--paper)}
+.feedback strong{display:block;color:var(--fb,var(--ok));margin-bottom:2px}
+.feedback p{margin:0;max-width:65ch}
+.next{margin-top:16px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+
+/* Ergebnis */
+.result{max-width:640px;margin:0 auto;text-align:left}
+.result .big{font-family:var(--f-display);font-weight:800;font-size:clamp(40px,10vw,72px);line-height:1;margin:10px 0}
+.result .verdict{font-size:20px;margin:0 0 18px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.rgrid div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.rgrid b{display:block;font-family:var(--f-mono);font-weight:500;font-size:22px}
+.rgrid span{font-size:13px;color:var(--muted)}
+.levelup{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-weight:700}
+.medal{display:inline-block;border:3px solid var(--gold);color:var(--gold);font-family:var(--f-display);font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px;border-radius:6px;transform:rotate(-3deg);margin-bottom:8px}
+.missed{margin-top:26px}
+.missed h3{font-size:18px;margin-bottom:8px}
+.missed li{margin-bottom:8px}
+.missed li span{color:var(--muted)}
+@media (max-width:480px){.rgrid{grid-template-columns:1fr 1fr 1fr}.rgrid b{font-size:18px}.qcard{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Universalgelehrt</h1>
+      <p>Zwölf Wissensgebiete, 180 anspruchsvolle Fragen. Sammle Erfahrung und meistere jede Kategorie ohne einen einzigen Fehler.</p>
+    </div>
+    <div class="player" aria-label="Spielerstand">
+      <div class="lvl"><small>LEVEL</small><span id="lvlNum">1</span></div>
+      <div class="ptitle" id="lvlTitle">Neuling</div>
+      <div class="xpbar" role="progressbar" aria-label="Erfahrung bis zum nächsten Level" id="xpbarWrap" aria-valuemin="0" aria-valuemax="100"><i id="xpbar"></i></div>
+      <div class="xptext mono" id="xpText">0 / 100 XP</div>
+    </div>
+  </header>
+
+  <!-- Startseite -->
+  <main id="home">
+    <div class="stats" id="stats"></div>
+    <div class="modes">
+      <button class="mode" id="btnMix"><span class="sym">∞</span><span><strong>Zufallsmix</strong><span>10 Fragen aus allen Gebieten</span></span></button>
+      <button class="mode" id="btnReview"><span class="sym" id="reviewCount">0</span><span><strong>Fehlerkiste</strong><span>Falsch beantwortete Fragen wiederholen</span></span></button>
+    </div>
+    <div class="sechead">
+      <h2>Kategorien</h2>
+      <span class="eyebrow">Meister-Challenge: 10 Fragen · 20 s · kein Fehler</span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="reset">
+      <button class="linkbtn" id="btnReset">Fortschritt zurücksetzen</button>
+      <span id="resetConfirm" hidden>Wirklich alles löschen? <button class="btn danger" id="btnResetYes">Ja, löschen</button> <button class="btn" id="btnResetNo">Abbrechen</button></span>
+    </div>
+  </main>
+
+  <!-- Quiz -->
+  <section id="quiz" class="quiz" hidden>
+    <div class="qhead">
+      <span class="chip" id="qChip"><i></i><span></span></span>
+      <span class="lives" id="qInfo"></span>
+      <button class="linkbtn" id="btnQuit">Abbrechen</button>
+    </div>
+    <div class="progress" id="qProgress"></div>
+    <div class="timer" id="qTimer" hidden><i></i></div>
+    <div class="qcard">
+      <div class="qnum" id="qNum"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="answers" id="qAnswers"></div>
+      <div id="qFeedback" aria-live="polite"></div>
+      <div class="next" id="qNext"></div>
+    </div>
+  </section>
+
+  <!-- Ergebnis -->
+  <section id="result" class="result" hidden></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- Fragenkatalog: [Frage, richtige Antwort, [falsche Antworten], Erklärung] ----------
+const CATS = [
+ {id:"ges",tab:"GES",name:"Geschichte",c:"#B4532A",q:[
+  ["Mit welchem Friedensschluss endete 1648 der Dreißigjährige Krieg?","Westfälischer Friede",["Prager Friede","Friede von Utrecht","Augsburger Religionsfriede"],"Der Westfälische Friede wurde in Münster und Osnabrück ausgehandelt. Der Augsburger Religionsfriede stammt von 1555."],
+  ["Welcher römische Kaiser ließ in Britannien einen nach ihm benannten Grenzwall errichten?","Hadrian",["Trajan","Augustus","Konstantin"],"Der Hadrianswall entstand ab 122 n. Chr. Weiter nördlich folgte später der Antoninuswall unter Antoninus Pius."],
+  ["Wer war der erste Reichspräsident der Weimarer Republik?","Friedrich Ebert",["Paul von Hindenburg","Gustav Stresemann","Philipp Scheidemann"],"Ebert (SPD) amtierte von 1919 bis zu seinem Tod 1925. Scheidemann rief 1918 die Republik aus."],
+  ["Welcher Papst exkommunizierte Martin Luther im Jahr 1521?","Leo X.",["Julius II.","Clemens VII.","Paul III."],"Mit der Bulle „Decet Romanum Pontificem“ wurde Luther im Januar 1521 gebannt."],
+  ["Welche Dynastie regierte China von 1368 bis 1644?","Ming",["Qing","Tang","Song"],"Die Ming lösten die mongolische Yuan-Dynastie ab und bauten die Große Mauer in ihrer heutigen Form aus. Danach folgten die Qing."],
+  ["Welcher Vertrag teilte 1494 die neu entdeckten Gebiete zwischen Spanien und Portugal auf?","Vertrag von Tordesillas",["Vertrag von Zaragoza","Vertrag von Utrecht","Vertrag von Verdun"],"Die Demarkationslinie verlief 370 Leguas westlich der Kapverden. Deshalb spricht Brasilien heute Portugiesisch."],
+  ["Welcher osmanische Sultan eroberte 1453 Konstantinopel?","Mehmed II.",["Süleyman I.","Osman I.","Murad II."],"Mit der Eroberung endete das Byzantinische Reich. Mehmed II. erhielt den Beinamen „der Eroberer“ (Fatih)."],
+  ["Welche Herrscherin ließ den Totentempel von Deir el-Bahari errichten?","Hatschepsut",["Nofretete","Kleopatra VII.","Teje"],"Hatschepsut regierte im 15. Jh. v. Chr. als Pharaonin. Nofretete war Große Königsgemahlin Echnatons, nicht Pharaonin."],
+  ["Unter welchem Bundeskanzler wurden die Ostverträge geschlossen?","Willy Brandt",["Konrad Adenauer","Helmut Schmidt","Ludwig Erhard"],"Die Verträge von Moskau und Warschau (1970) und der Grundlagenvertrag (1972) prägten Brandts „Neue Ostpolitik“."],
+  ["Wie hieß die Hauptstadt des Aztekenreichs?","Tenochtitlan",["Cuzco","Teotihuacan","Chichén Itzá"],"Tenochtitlan lag auf einer Insel im Texcoco-See, an der Stelle des heutigen Mexiko-Stadt. Cuzco war die Hauptstadt der Inka."],
+  ["In welchem Jahr wurde die Magna Carta besiegelt?","1215",["1066","1305","1415"],"König Johann Ohneland musste sie den Baronen zugestehen. 1066 ist das Jahr der Schlacht von Hastings."],
+  ["Welchen Krieg beendete der Friede von Hubertusburg 1763?","Siebenjähriger Krieg",["Spanischer Erbfolgekrieg","Österreichischer Erbfolgekrieg","Großer Nordischer Krieg"],"Hubertusburg regelte den Konflikt zwischen Preußen, Österreich und Sachsen. Preußen behielt Schlesien."],
+  ["In welcher Schlacht wurde Napoleon 1815 endgültig besiegt?","Waterloo",["Leipzig","Austerlitz","Jena und Auerstedt"],"Wellington und Blücher besiegten ihn am 18. Juni 1815. Leipzig (1813) war die Völkerschlacht."],
+  ["Welcher Herrscher wurde im Jahr 800 in Rom zum Kaiser gekrönt?","Karl der Große",["Otto der Große","Pippin der Jüngere","Ludwig der Fromme"],"Papst Leo III. krönte ihn am Weihnachtstag 800. Otto I. folgte 962 als Kaiser."],
+  ["Welche Stadt galt als „Königin der Hanse“ und war meist Tagungsort der Hansetage?","Lübeck",["Hamburg","Bremen","Danzig"],"Lübeck wurde 1143 gegründet und 1159 neu angelegt. Der erste allgemeine Hansetag fand 1356 dort statt."]
+ ]},
+ {id:"geo",tab:"GEO",name:"Geografie",c:"#16827F",q:[
+  ["Welcher ist der längste Fluss Europas?","Wolga",["Donau","Dnepr","Ural"],"Die Wolga ist rund 3.530 km lang und mündet ins Kaspische Meer. Die Donau folgt mit etwa 2.850 km."],
+  ["Wie heißt die Hauptstadt Kasachstans?","Astana",["Almaty","Bischkek","Taschkent"],"Astana ist seit 1997 Hauptstadt, hieß zwischenzeitlich Nur-Sultan und seit 2022 wieder Astana. Almaty war die frühere Hauptstadt."],
+  ["Welches Land hat einschließlich seiner Überseegebiete die meisten Zeitzonen?","Frankreich",["Russland","USA","Vereinigtes Königreich"],"Frankreich kommt auf 12 Zeitzonen (13 mit Antarktis-Anspruch), Russland auf 11."],
+  ["Welches ist das flächenmäßig größte Land Afrikas?","Algerien",["DR Kongo","Sudan","Libyen"],"Seit der Abspaltung des Südsudan 2011 ist Algerien mit rund 2,38 Mio. km² das größte Land Afrikas."],
+  ["Welche Meerenge trennt Asien von Nordamerika?","Beringstraße",["Magellanstraße","Davisstraße","Straße von Hormus"],"Die Beringstraße ist an der engsten Stelle etwa 82 km breit."],
+  ["Wo liegt die tiefste bekannte Stelle der Weltmeere?","Marianengraben",["Tongagraben","Puerto-Rico-Graben","Kurilengraben"],"Das Challengertief im Marianengraben ist rund 10.900 m tief."],
+  ["Wie heißt die Hauptstadt Myanmars?","Naypyidaw",["Rangun","Mandalay","Vientiane"],"Naypyidaw ist seit 2005/2006 Regierungssitz. Rangun (Yangon) ist die größte Stadt. Vientiane ist die Hauptstadt von Laos."],
+  ["In welchem Land liegt der größte Teil der Atacama-Wüste?","Chile",["Peru","Argentinien","Bolivien"],"Die Atacama gilt als trockenste nicht-polare Wüste der Erde."],
+  ["Welcher Fluss durchfließt bzw. berührt die meisten Staaten?","Donau",["Nil","Rhein","Amazonas"],"Die Donau fließt durch oder entlang von 10 Staaten, von Deutschland bis zur Ukraine."],
+  ["Welcher Binnensee ist der flächengrößte der Erde?","Kaspisches Meer",["Oberer See","Victoriasee","Baikalsee"],"Das Kaspische Meer umfasst etwa 371.000 km². Der Baikalsee ist der tiefste See."],
+  ["Wie heißt der höchste Wasserfall der Erde?","Salto Ángel",["Victoriafälle","Iguaçu-Fälle","Niagarafälle"],"Der Salto Ángel in Venezuela fällt rund 979 m tief."],
+  ["Welches Land hat laut UN-Schätzungen seit 2023 die größte Bevölkerung?","Indien",["China","USA","Indonesien"],"Indien überholte China 2023 mit über 1,42 Mrd. Menschen."],
+  ["Welcher Gebirgszug gilt traditionell als Grenze zwischen Europa und Asien?","Ural",["Kaukasus","Altai","Karpaten"],"Die gängige Grenzziehung folgt Ural, Uralfluss, Kaspischem Meer und Kaukasus-Region."],
+  ["Wie heißt der höchste Berg Südamerikas?","Aconcagua",["Chimborazo","Huascarán","Illimani"],"Der Aconcagua in Argentinien ist 6.961 m hoch. Der Chimborazo ist der Punkt, der dem Erdmittelpunkt am fernsten liegt."],
+  ["Welches Land ist weltweit das flächengrößte Binnenland?","Kasachstan",["Mongolei","Tschad","Bolivien"],"Kasachstan hat rund 2,7 Mio. km² und keinen Zugang zum offenen Meer."]
+ ]},
+ {id:"nat",tab:"NAT",name:"Naturwissenschaften",c:"#4A7A27",q:[
+  ["Welches chemische Element hat das Symbol „W“?","Wolfram",["Wismut","Vanadium","Osmium"],"Das Symbol stammt vom alten Namen „Wolfram“, englisch heißt es Tungsten. Wismut hat das Symbol Bi."],
+  ["Wie viele Chromosomen hat eine typische menschliche Körperzelle?","46",["23","44","48"],"Körperzellen sind diploid: 23 Chromosomenpaare. Keimzellen haben 23 Chromosomen."],
+  ["Welches Teilchen vermittelt die elektromagnetische Wechselwirkung?","Photon",["Gluon","W-Boson","Higgs-Boson"],"Gluonen vermitteln die starke, W- und Z-Bosonen die schwache Wechselwirkung."],
+  ["Wer formulierte 1927 die Unschärferelation?","Werner Heisenberg",["Erwin Schrödinger","Niels Bohr","Max Planck"],"Ort und Impuls eines Teilchens lassen sich nicht gleichzeitig beliebig genau bestimmen."],
+  ["Welcher Planet unseres Sonnensystems rotiert am schnellsten um die eigene Achse?","Jupiter",["Saturn","Neptun","Erde"],"Ein Jupitertag dauert knapp 10 Stunden (ca. 9 h 56 min), Saturn braucht etwa 10,5 Stunden."],
+  ["Welches Edelgas ist nach Stickstoff und Sauerstoff das häufigste Gas der Erdatmosphäre?","Argon",["Neon","Helium","Krypton"],"Argon macht etwa 0,93 % der trockenen Luft aus, mehr als CO₂ (ca. 0,04 %)."],
+  ["Was misst die Einheit Becquerel?","Radioaktive Aktivität",["Äquivalentdosis","Lichtstärke","Magnetische Flussdichte"],"1 Becquerel = 1 Zerfall pro Sekunde. Die Äquivalentdosis misst man in Sievert, die Lichtstärke in Candela, die Flussdichte in Tesla."],
+  ["Welche Base ersetzt in der RNA das Thymin der DNA?","Uracil",["Cytosin","Adenin","Guanin"],"Uracil paart sich in der RNA mit Adenin."],
+  ["Wer entdeckte 1928 das Penicillin?","Alexander Fleming",["Louis Pasteur","Robert Koch","Paul Ehrlich"],"Fleming bemerkte, dass ein Schimmelpilz Bakterienkulturen abtötete. Nobelpreis 1945."],
+  ["Welches Mineral hat auf der Mohs-Skala den Wert 9?","Korund",["Diamant","Topas","Quarz"],"Diamant hat 10, Korund (z. B. Rubin, Saphir) 9, Topas 8 und Quarz 7."],
+  ["Welchen ungefähren Wert hat die Avogadro-Konstante?","6,022 · 10²³ pro Mol",["6,626 · 10⁻³⁴ pro Mol","1,602 · 10⁻¹⁹ pro Mol","3,0 · 10⁸ pro Mol"],"6,626 · 10⁻³⁴ J·s ist die Planck-Konstante, 1,602 · 10⁻¹⁹ C die Elementarladung."],
+  ["Welches Hormon erhöht den Blutzuckerspiegel als Gegenspieler des Insulins?","Glukagon",["Oxytocin","Melatonin","Thyroxin"],"Glukagon wird in den Alpha-Zellen der Bauchspeicheldrüse gebildet und regt den Glykogenabbau in der Leber an."],
+  ["Welcher Stern ist der Sonne am nächsten?","Proxima Centauri",["Sirius","Alpha Centauri A","Barnards Pfeilstern"],"Proxima Centauri ist etwa 4,24 Lichtjahre entfernt."],
+  ["Wie heißt der Prozess, bei dem ein Feststoff direkt in den gasförmigen Zustand übergeht?","Sublimation",["Kondensation","Resublimation","Verdampfung"],"Beispiel: Trockeneis (festes CO₂). Der umgekehrte Weg heißt Resublimation."],
+  ["Welche Organellen besitzen Pflanzenzellen, tierische Zellen aber nicht?","Chloroplasten",["Mitochondrien","Ribosomen","Zellkerne"],"In Chloroplasten findet die Fotosynthese statt. Mitochondrien haben beide Zelltypen."]
+ ]},
+ {id:"lit",tab:"LIT",name:"Literatur",c:"#8A3D8C",q:[
+  ["Wer schrieb den Roman „Der Zauberberg“?","Thomas Mann",["Hermann Hesse","Heinrich Mann","Robert Musil"],"Der Roman erschien 1924 und spielt in einem Sanatorium in Davos."],
+  ["Wer verfasste „Der Mann ohne Eigenschaften“?","Robert Musil",["Hermann Broch","Arthur Schnitzler","Joseph Roth"],"Musils unvollendeter Roman spielt im Wien kurz vor dem Ersten Weltkrieg („Kakanien“)."],
+  ["Wer schrieb „Hundert Jahre Einsamkeit“?","Gabriel García Márquez",["Mario Vargas Llosa","Jorge Luis Borges","Isabel Allende"],"Der Roman (1967) über die Familie Buendía in Macondo gilt als Hauptwerk des magischen Realismus."],
+  ["In welcher Stadt spielt James Joyces „Ulysses“?","Dublin",["London","Paris","Triest"],"Der Roman schildert einen einzigen Tag, den 16. Juni 1904, der heute als „Bloomsday“ gefeiert wird."],
+  ["Wie heißt der Ich-Erzähler in Melvilles „Moby-Dick“?","Ismael",["Ahab","Queequeg","Starbuck"],"Der berühmte erste Satz lautet: „Call me Ishmael.“ Ahab ist der Kapitän."],
+  ["In welchem Werk beginnt ein Monolog mit „Habe nun, ach! Philosophie, Juristerei und Medizin …“?","Goethes „Faust I“",["Schillers „Die Räuber“","Lessings „Nathan der Weise“","Goethes „Egmont“"],"Faust klagt in der Szene „Nacht“ über die Grenzen menschlicher Erkenntnis."],
+  ["Welcher deutsche Autor erhielt 1999 den Literaturnobelpreis?","Günter Grass",["Heinrich Böll","Herta Müller","Peter Handke"],"Böll erhielt ihn 1972, Herta Müller 2009, der Österreicher Peter Handke 2019."],
+  ["Wer schrieb den dystopischen Roman „Schöne neue Welt“?","Aldous Huxley",["George Orwell","Ray Bradbury","H. G. Wells"],"„Brave New World“ erschien 1932, also 17 Jahre vor Orwells „1984“."],
+  ["Welches Epos beginnt mit dem Zorn des Achilleus?","Ilias",["Odyssee","Aeneis","Argonautika"],"Die Ilias schildert einige Wochen im zehnten Jahr des Trojanischen Krieges."],
+  ["Wer schrieb den Roman „Effi Briest“?","Theodor Fontane",["Theodor Storm","Gottfried Keller","Wilhelm Raabe"],"Fontanes Roman erschien 1895/96 und gilt als Hauptwerk des poetischen Realismus."],
+  ["Wer ist der Autor von „Les Misérables“?","Victor Hugo",["Honoré de Balzac","Émile Zola","Alexandre Dumas"],"Der Roman erschien 1862. Hugo schrieb auch „Der Glöckner von Notre-Dame“."],
+  ["In welchem Jahr starben sowohl Shakespeare als auch Cervantes?","1616",["1564","1599","1642"],"Beide starben im April 1616. 1564 ist Shakespeares Geburtsjahr."],
+  ["Wer schrieb „Der Steppenwolf“?","Hermann Hesse",["Thomas Mann","Stefan Zweig","Erich Kästner"],"Hesses Roman (1927) handelt von Harry Haller und seiner inneren Zerrissenheit."],
+  ["Wer schrieb den Roman „Schuld und Sühne“ (auch „Verbrechen und Strafe“)?","Fjodor Dostojewski",["Lew Tolstoi","Anton Tschechow","Iwan Turgenew"],"Hauptfigur ist der Student Raskolnikow, der in Sankt Petersburg einen Mord begeht."],
+  ["Welche Dichterin schrieb „Die Judenbuche“?","Annette von Droste-Hülshoff",["Bettina von Arnim","Ricarda Huch","Marie von Ebner-Eschenbach"],"Die Novelle erschien 1842 und spielt in einem westfälischen Dorf."]
+ ]},
+ {id:"kun",tab:"KUN",name:"Kunst & Musik",c:"#B23E67",q:[
+  ["Wer malte „Die Nachtwache“?","Rembrandt",["Jan Vermeer","Peter Paul Rubens","Frans Hals"],"Das Gemälde von 1642 hängt im Rijksmuseum in Amsterdam."],
+  ["Wie viele Sinfonien hat Beethoven vollendet?","9",["7","10","41"],"Die Neunte enthält im Finale Schillers „Ode an die Freude“. 41 Sinfonien sind von Mozart gezählt."],
+  ["Wer schuf die Deckenfresken der Sixtinischen Kapelle?","Michelangelo",["Raffael","Leonardo da Vinci","Sandro Botticelli"],"Michelangelo malte die Decke 1508–1512. Botticelli malte Fresken an den Seitenwänden."],
+  ["Wer begründete gemeinsam mit Picasso den Kubismus?","Georges Braque",["Henri Matisse","Paul Cézanne","Marc Chagall"],"Braque und Picasso entwickelten ab 1907/08 den analytischen Kubismus. Cézanne gilt als wichtiger Vorläufer."],
+  ["Welches Werk stammt von Richard Wagner?","Der Ring des Nibelungen",["Die Zauberflöte","Fidelio","Der Rosenkavalier"],"Die Zauberflöte ist von Mozart, Fidelio von Beethoven, Der Rosenkavalier von Richard Strauss."],
+  ["Welcher Kunstrichtung wird Salvador Dalí zugeordnet?","Surrealismus",["Dadaismus","Expressionismus","Futurismus"],"Sein bekanntestes Werk „Die Beständigkeit der Erinnerung“ (1931) zeigt zerfließende Uhren."],
+  ["Wer komponierte „Die vier Jahreszeiten“?","Antonio Vivaldi",["Johann Sebastian Bach","Georg Friedrich Händel","Arcangelo Corelli"],"Die vier Violinkonzerte erschienen 1725 als Teil der Sammlung „Il cimento dell'armonia e dell'inventione“."],
+  ["In welcher Stadt wurde das Bauhaus 1919 gegründet?","Weimar",["Dessau","Berlin","München"],"Walter Gropius gründete es in Weimar. 1925 zog es nach Dessau, 1932 nach Berlin."],
+  ["Wer malte „Der Schrei“?","Edvard Munch",["Gustav Klimt","Egon Schiele","Wassily Kandinsky"],"Munch schuf mehrere Versionen ab 1893."],
+  ["Wie viele Halbtonschritte umfasst eine reine Quinte?","7",["5","4","9"],"Beispiel: C bis G. Eine reine Quarte hat 5, eine große Terz 4 Halbtöne."],
+  ["Wer entwarf die Basilika Sagrada Família in Barcelona?","Antoni Gaudí",["Le Corbusier","Oscar Niemeyer","Santiago Calatrava"],"Der Bau begann 1882 und ist bis heute nicht vollständig abgeschlossen."],
+  ["Wer komponierte die Oper „La traviata“?","Giuseppe Verdi",["Giacomo Puccini","Gioachino Rossini","Gaetano Donizetti"],"Uraufführung 1853 in Venedig."],
+  ["Welches Gemälde schuf Picasso 1937 als Reaktion auf die Bombardierung einer baskischen Stadt?","Guernica",["Les Demoiselles d'Avignon","Der alte Gitarrenspieler","Drei Musiker"],"Die Stadt Gernika wurde von der deutschen Legion Condor bombardiert. Das Bild hängt im Museo Reina Sofía in Madrid."],
+  ["Wer komponierte die „Goldberg-Variationen“?","Johann Sebastian Bach",["Georg Friedrich Händel","Joseph Haydn","Georg Philipp Telemann"],"Das Werk für Cembalo erschien 1741 und besteht aus einer Aria mit 30 Variationen."],
+  ["Welche Kunstepoche folgte in Europa auf Renaissance und Manierismus?","Barock",["Romantik","Gotik","Klassizismus"],"Das Barock reichte etwa von 1600 bis 1750. Die Gotik lag vor der Renaissance."]
+ ]},
+ {id:"pol",tab:"POL",name:"Politik & Wirtschaft",c:"#2C58B0",q:[
+  ["Wer wählt den deutschen Bundespräsidenten?","Die Bundesversammlung",["Der Bundestag","Der Bundesrat","Das Volk direkt"],"Die Bundesversammlung besteht aus allen Bundestagsabgeordneten und ebenso vielen Delegierten der Länder."],
+  ["Wie viele ständige Mitglieder hat der UN-Sicherheitsrat?","5",["10","15","7"],"China, Frankreich, Russland, das Vereinigte Königreich und die USA. Insgesamt hat der Rat 15 Mitglieder."],
+  ["Was misst der Gini-Koeffizient?","Die Ungleichheit einer Verteilung",["Die Inflationsrate","Die Staatsverschuldung","Die Arbeitslosenquote"],"0 bedeutet völlige Gleichverteilung, 1 maximale Ungleichheit. Meist wird er für Einkommen oder Vermögen berechnet."],
+  ["Wer schrieb 1776 „Der Wohlstand der Nationen“?","Adam Smith",["David Ricardo","John Maynard Keynes","Karl Marx"],"Smith gilt als Begründer der klassischen Nationalökonomie, bekannt ist seine „unsichtbare Hand“."],
+  ["Welcher Artikel des Grundgesetzes schützt die Menschenwürde?","Artikel 1",["Artikel 3","Artikel 5","Artikel 20"],"Art. 1 Abs. 1: „Die Würde des Menschen ist unantastbar.“ Art. 20 regelt die Staatsstrukturprinzipien."],
+  ["Was versteht man unter Stagflation?","Wirtschaftliche Stagnation bei gleichzeitig hoher Inflation",["Sinkende Preise bei starkem Wachstum","Stabile Preise bei Vollbeschäftigung","Eine Deflation mit hoher Arbeitslosigkeit"],"Bekanntes Beispiel sind die Ölkrisen der 1970er-Jahre."],
+  ["Mit welchem Vertrag wurde 1992 die Europäische Union gegründet?","Vertrag von Maastricht",["Römische Verträge","Vertrag von Lissabon","Vertrag von Nizza"],"Die Römischen Verträge (1957) gründeten die EWG, der Vertrag von Lissabon (2007) reformierte die EU."],
+  ["Wie lange dauert die Amtszeit eines US-Senators?","6 Jahre",["2 Jahre","4 Jahre","8 Jahre"],"Alle zwei Jahre wird etwa ein Drittel des Senats neu gewählt. Abgeordnete im Repräsentantenhaus amtieren 2 Jahre."],
+  ["Wo hat der Internationale Gerichtshof der UN seinen Sitz?","Den Haag",["Genf","Straßburg","New York"],"Der IGH residiert im Friedenspalast. In Straßburg sitzt der Europäische Gerichtshof für Menschenrechte."],
+  ["Welches Land trat 1973 zusammen mit Dänemark und Irland der EG bei?","Vereinigtes Königreich",["Spanien","Griechenland","Österreich"],"Griechenland folgte 1981, Spanien 1986 und Österreich 1995. Das Vereinigte Königreich trat 2020 aus."],
+  ["Wer wählt die Richter des Bundesverfassungsgerichts?","Je zur Hälfte Bundestag und Bundesrat",["Der Bundespräsident","Die Bundesregierung","Der Bundesgerichtshof"],"Für die Wahl ist jeweils eine Zweidrittelmehrheit nötig. Die Amtszeit beträgt 12 Jahre."],
+  ["Was bezeichnet man in der Volkswirtschaft als „Opportunitätskosten“?","Den entgangenen Nutzen der besten nicht gewählten Alternative",["Kosten für ungenutzte Gelegenheiten im Marketing","Fixkosten eines Unternehmens","Steuern auf Kapitalerträge"],"Wer eine Stunde lernt statt zu arbeiten, hat den entgangenen Lohn als Opportunitätskosten."],
+  ["Welche Institution legt die Leitzinsen im Euroraum fest?","Die Europäische Zentralbank",["Die Deutsche Bundesbank","Die EU-Kommission","Der Internationale Währungsfonds"],"Entscheidungen trifft der EZB-Rat mit Sitz in Frankfurt am Main."],
+  ["Welcher Ökonom prägte die Idee, der Staat solle in Krisen durch höhere Ausgaben die Nachfrage stützen?","John Maynard Keynes",["Milton Friedman","Friedrich August von Hayek","Joseph Schumpeter"],"Keynes legte die Grundlagen in seiner „Allgemeinen Theorie“ (1936). Friedman und Hayek waren prominente Kritiker."],
+  ["Wie nennt man die Abgabe, die ein Staat auf eingeführte Waren erhebt?","Zoll",["Mehrwertsteuer","Subvention","Dumping"],"Zölle verteuern Importe. Dumping bezeichnet den Verkauf unter Herstellungskosten im Ausland."]
+ ]},
+ {id:"phi",tab:"PHI",name:"Philosophie & Religion",c:"#7C6512",q:[
+  ["Wer schrieb die „Kritik der reinen Vernunft“?","Immanuel Kant",["Georg Wilhelm Friedrich Hegel","Johann Gottlieb Fichte","Arthur Schopenhauer"],"Das Werk erschien 1781 und untersucht, was wir vor aller Erfahrung erkennen können."],
+  ["Von wem stammt der Satz „Cogito, ergo sum“?","René Descartes",["Baruch de Spinoza","Gottfried Wilhelm Leibniz","Blaise Pascal"],"Descartes suchte durch methodischen Zweifel eine unbezweifelbare Gewissheit."],
+  ["Wer war der Lehrer Alexanders des Großen?","Aristoteles",["Platon","Sokrates","Diogenes"],"Aristoteles unterrichtete Alexander ab 343 v. Chr. am makedonischen Hof. Er selbst war Schüler Platons."],
+  ["Wer schrieb „Also sprach Zarathustra“?","Friedrich Nietzsche",["Arthur Schopenhauer","Søren Kierkegaard","Martin Heidegger"],"Das Werk (1883–1885) führt die Ideen des Übermenschen und der ewigen Wiederkunft ein."],
+  ["Wie heißt die heilige Schrift des Sikhismus?","Guru Granth Sahib",["Bhagavad Gita","Tipitaka","Avesta"],"Die Bhagavad Gita ist hinduistisch, das Tipitaka buddhistisch, das Avesta zoroastrisch."],
+  ["Was sehen die Gefangenen in Platons Höhlengleichnis an der Wand?","Schatten",["Spiegelbilder","Wandmalereien","Sternbilder"],"Sie halten die Schatten für die Wirklichkeit. Das Gleichnis steht in der „Politeia“."],
+  ["Wer gilt als Begründer des klassischen Utilitarismus?","Jeremy Bentham",["John Locke","Thomas Hobbes","David Hume"],"Bentham forderte das größte Glück der größten Zahl. John Stuart Mill entwickelte die Lehre weiter."],
+  ["Wer verfasste 1651 den „Leviathan“?","Thomas Hobbes",["John Locke","Jean-Jacques Rousseau","Niccolò Machiavelli"],"Hobbes beschreibt den Naturzustand als „Krieg aller gegen alle“, aus dem nur ein starker Staat befreit."],
+  ["Welches jüdische Fest erinnert an den Auszug aus Ägypten?","Pessach",["Chanukka","Jom Kippur","Purim"],"Chanukka erinnert an die Wiedereinweihung des Tempels, Jom Kippur ist der Versöhnungstag."],
+  ["Wer schrieb „Der Gesellschaftsvertrag“ (1762)?","Jean-Jacques Rousseau",["Montesquieu","Voltaire","Denis Diderot"],"Rousseau begründet darin Herrschaft durch den Gemeinwillen (volonté générale)."],
+  ["Wer gilt als Begründer der Phänomenologie?","Edmund Husserl",["Martin Heidegger","Jean-Paul Sartre","Ludwig Wittgenstein"],"Husserls „Logische Untersuchungen“ (1900/01) gelten als Gründungswerk. Heidegger war sein Schüler."],
+  ["Wer schrieb den „Tractatus logico-philosophicus“?","Ludwig Wittgenstein",["Bertrand Russell","Rudolf Carnap","Gottlob Frege"],"Der letzte Satz lautet: „Wovon man nicht sprechen kann, darüber muss man schweigen.“"],
+  ["Welche Lehre hat das „Daodejing“ als Grundtext?","Daoismus",["Konfuzianismus","Legalismus","Mohismus"],"Das Werk wird Laozi zugeschrieben. Der Konfuzianismus stützt sich auf die „Gespräche“ (Lunyu)."],
+  ["Wer gründete die philosophische Schule der Stoa?","Zenon von Kition",["Epikur","Seneca","Diogenes von Sinope"],"Zenon lehrte um 300 v. Chr. in der Stoa poikile in Athen. Seneca war ein späterer römischer Stoiker."],
+  ["Welche der „Fünf Säulen des Islam“ bezeichnet die Pilgerfahrt nach Mekka?","Haddsch",["Zakat","Schahada","Saum"],"Zakat ist die Almosengabe, Schahada das Glaubensbekenntnis, Saum das Fasten im Ramadan."]
+ ]},
+ {id:"tec",tab:"TEC",name:"Technik & Erfindungen",c:"#52606E",q:[
+  ["An welcher Einrichtung entwickelte Tim Berners-Lee das World Wide Web?","CERN",["MIT","DARPA","Bell Labs"],"Berners-Lee schlug das Projekt 1989 am CERN bei Genf vor."],
+  ["Wer baute 1941 mit der Z3 den ersten funktionsfähigen programmgesteuerten Digitalrechner?","Konrad Zuse",["Alan Turing","John von Neumann","Charles Babbage"],"Die Z3 arbeitete mit Relais und binärer Gleitkommaarithmetik."],
+  ["Welche Firma brachte 1971 mit dem 4004 den ersten kommerziellen Mikroprozessor heraus?","Intel",["IBM","Texas Instruments","Motorola"],"Der Intel 4004 hatte rund 2.300 Transistoren."],
+  ["Wer erhielt 1876 das US-Patent auf das Telefon?","Alexander Graham Bell",["Philipp Reis","Thomas Edison","Elisha Gray"],"Philipp Reis hatte schon 1861 einen Fernsprechapparat vorgeführt. Elisha Gray reichte am selben Tag wie Bell Unterlagen ein."],
+  ["Wer entwickelte 1876 den ersten praxistauglichen Viertakt-Verbrennungsmotor?","Nikolaus August Otto",["Rudolf Diesel","Gottlieb Daimler","Carl Benz"],"Deshalb heißt der Benzinmotor auch Ottomotor. Diesel folgte 1893 mit seinem Selbstzünder."],
+  ["Wie hieß der erste künstliche Erdsatellit?","Sputnik 1",["Explorer 1","Wostok 1","Telstar"],"Die Sowjetunion startete ihn am 4. Oktober 1957. Wostok 1 trug 1961 Juri Gagarin."],
+  ["Wer leitete das Labor in Los Alamos während des Manhattan-Projekts?","J. Robert Oppenheimer",["Enrico Fermi","Edward Teller","Albert Einstein"],"Einstein war nicht beteiligt. Er hatte 1939 jedoch einen Brief an Präsident Roosevelt unterschrieben."],
+  ["Wer entwickelte die Programmiersprache Python?","Guido van Rossum",["James Gosling","Dennis Ritchie","Bjarne Stroustrup"],"Python erschien 1991. Gosling entwickelte Java, Ritchie C, Stroustrup C++."],
+  ["Wer war der zweite Mensch, der den Mond betrat?","Buzz Aldrin",["Michael Collins","Pete Conrad","Juri Gagarin"],"Collins blieb bei Apollo 11 in der Kommandokapsel im Mondorbit. Conrad war der dritte Mensch auf dem Mond (Apollo 12)."],
+  ["Was besagt das Mooresche Gesetz?","Die Zahl der Transistoren auf einem Chip verdoppelt sich etwa alle zwei Jahre",["Die Rechenleistung halbiert den Stromverbrauch jedes Jahr","Die Datenmenge im Internet verzehnfacht sich jedes Jahrzehnt","Chippreise sinken jährlich um die Hälfte"],"Gordon Moore formulierte die Beobachtung 1965 und präzisierte sie 1975."],
+  ["Welche entscheidende Verbesserung brachte James Watt an der Dampfmaschine an?","Einen separaten Kondensator",["Die Erfindung des Kolbens","Den Hochdruckkessel","Die Turbine"],"Dadurch musste der Zylinder nicht ständig abgekühlt werden, der Kohleverbrauch sank stark."],
+  ["Wofür erhielt Wilhelm Conrad Röntgen 1901 den ersten Nobelpreis für Physik?","Die Entdeckung der X-Strahlen",["Die Erfindung der Glühbirne","Die Entdeckung der Radioaktivität","Die Messung der Lichtgeschwindigkeit"],"Die Radioaktivität entdeckte Henri Becquerel 1896, Nobelpreis 1903 gemeinsam mit Marie und Pierre Curie."],
+  ["Welches Element ist das wichtigste Grundmaterial für Computerchips?","Silizium",["Germanium","Gallium","Kupfer"],"Silizium ist nach Sauerstoff das zweithäufigste Element der Erdkruste. Frühe Transistoren nutzten auch Germanium."],
+  ["Wer erfand das Dynamit?","Alfred Nobel",["Ascanio Sobrero","Christian Friedrich Schönbein","Fritz Haber"],"Nobel machte das von Sobrero entdeckte Nitroglycerin 1867 durch Kieselgur handhabbar."],
+  ["Wofür steht die Abkürzung „GPS“?","Global Positioning System",["General Packet Service","Geographic Position Signal","Global Path Satellite"],"Das System des US-Verteidigungsministeriums ist seit 1995 voll einsatzbereit. Europas Gegenstück heißt Galileo."]
+ ]},
+ {id:"ast",tab:"AST",name:"Astronomie",c:"#463FA6",q:[
+  ["Wie heißt die Grenze um ein Schwarzes Loch, ab der nicht einmal Licht entkommen kann?","Ereignishorizont",["Roche-Grenze","Heliopause","Chandrasekhar-Grenze"],"Der Radius des Ereignishorizonts eines nicht rotierenden Schwarzen Lochs heißt Schwarzschild-Radius."],
+  ["Was gibt die Chandrasekhar-Grenze an?","Die Höchstmasse eines Weißen Zwergs",["Den Mindestabstand eines Mondes zu seinem Planeten","Die Grenze der Sonnenwinde","Die Mindestmasse eines Sterns für Kernfusion"],"Sie liegt bei etwa 1,4 Sonnenmassen. Darüber kollabiert der Stern weiter, etwa zum Neutronenstern."],
+  ["Welcher Planet hat die höchste mittlere Oberflächentemperatur?","Venus",["Merkur","Mars","Jupiter"],"Venus erreicht rund 460 °C, mehr als der sonnennähere Merkur. Grund ist der extreme Treibhauseffekt ihrer CO₂-Atmosphäre."],
+  ["Wie lange braucht das Licht der Sonne ungefähr bis zur Erde?","Gut 8 Minuten",["8 Sekunden","Etwa 80 Minuten","Etwa 1 Tag"],"Bei rund 150 Mio. km Entfernung sind es im Mittel etwa 8 Minuten und 20 Sekunden."],
+  ["Was ist eine Astronomische Einheit (AE)?","Die mittlere Entfernung zwischen Erde und Sonne",["Die Strecke, die Licht in einem Jahr zurücklegt","Die Entfernung zwischen Erde und Mond","Der Durchmesser der Milchstraße"],"1 AE sind rund 149,6 Mio. km. Die Lichtjahr-Definition beschreibt eine andere Einheit."],
+  ["Welcher ist der größte Mond im Sonnensystem?","Ganymed",["Titan","Kallisto","Io"],"Der Jupitermond Ganymed ist sogar größer als der Planet Merkur. Der Saturnmond Titan folgt knapp dahinter."],
+  ["Wer formulierte die drei Gesetze der Planetenbewegung?","Johannes Kepler",["Galileo Galilei","Nikolaus Kopernikus","Tycho Brahe"],"Kepler stützte sich auf die genauen Beobachtungsdaten Tycho Brahes. Das erste Gesetz besagt, dass Planetenbahnen Ellipsen sind."],
+  ["Welche große Spiralgalaxie ist der Milchstraße am nächsten?","Andromedagalaxie",["Sombrerogalaxie","Whirlpool-Galaxie","Große Magellansche Wolke"],"Sie ist etwa 2,5 Mio. Lichtjahre entfernt. Die Magellanschen Wolken sind näher, aber irreguläre Zwerggalaxien."],
+  ["Was beschreibt die Hubble-Konstante?","Die Ausdehnungsrate des Universums",["Die Masse der Milchstraße","Die Helligkeit eines Standardsterns","Die Krümmung der Lichtstrahlen an der Sonne"],"Sie gibt an, wie schnell sich Galaxien pro Entfernungseinheit voneinander entfernen. Ihr genauer Wert ist umstritten („Hubble-Spannung“)."],
+  ["Welches ist das größte Objekt im Asteroidengürtel?","Ceres",["Vesta","Pallas","Eris"],"Ceres ist rund 940 km groß und gilt seit 2006 als Zwergplanet. Eris liegt weit draußen jenseits des Neptun."],
+  ["In welchem Jahr wurde Pluto zum Zwergplaneten herabgestuft?","2006",["1930","1992","2015"],"Die Internationale Astronomische Union beschloss 2006 eine neue Planetendefinition. 1930 wurde Pluto entdeckt, 2015 flog New Horizons vorbei."],
+  ["Zu welcher Spektralklasse gehört die Sonne?","G",["O","B","M"],"Die Sonne ist ein gelber Zwergstern der Klasse G2V. O-Sterne sind am heißesten, M-Sterne am kühlsten."],
+  ["Welches Weltraumteleskop startete Ende 2021 und beobachtet vor allem im Infrarotbereich?","James-Webb-Weltraumteleskop",["Hubble-Weltraumteleskop","Kepler-Weltraumteleskop","Chandra-Röntgenobservatorium"],"Webb startete am 25. Dezember 2021 und steht am Lagrange-Punkt L2, rund 1,5 Mio. km von der Erde entfernt."],
+  ["Was ist ein Pulsar?","Ein schnell rotierender Neutronenstern",["Ein veränderlicher Riesenstern","Ein aktiver Galaxienkern","Ein Komet mit periodischer Bahn"],"Pulsare senden gebündelte Strahlung aus, die wie ein Leuchtturm regelmäßig über die Erde streicht. Entdeckt 1967 von Jocelyn Bell Burnell."],
+  ["Wie heißt die Strahlung, die als Nachhall des Urknalls gilt?","Kosmische Mikrowellenhintergrundstrahlung",["Hawking-Strahlung","Tscherenkow-Strahlung","Synchrotronstrahlung"],"Penzias und Wilson entdeckten sie 1965 zufällig. Sie entspricht einer Temperatur von etwa 2,7 Kelvin."]
+ ]},
+ {id:"psy",tab:"PSY",name:"Psychologie",c:"#0B6F8E",q:[
+  ["Welche Instanz steht in Freuds Strukturmodell für verinnerlichte Normen und das Gewissen?","Über-Ich",["Es","Ich","Das Unbewusste"],"Das Es steht für Triebe, das Ich vermittelt zwischen Es, Über-Ich und Realität."],
+  ["Wer gründete 1879 in Leipzig das erste Institut für experimentelle Psychologie?","Wilhelm Wundt",["Hermann Ebbinghaus","William James","Gustav Theodor Fechner"],"Das Jahr 1879 gilt deshalb oft als Geburtsjahr der wissenschaftlichen Psychologie."],
+  ["Wofür ist Hermann Ebbinghaus vor allem bekannt?","Die Vergessenskurve",["Die klassische Konditionierung","Die Bedürfnispyramide","Das Stufenmodell der Moral"],"Ebbinghaus lernte sinnlose Silben auswendig und zeigte, dass wir kurz nach dem Lernen am schnellsten vergessen."],
+  ["Wer erforschte die klassische Konditionierung an Hunden?","Iwan Pawlow",["B. F. Skinner","John B. Watson","Edward Thorndike"],"Skinner prägte dagegen die operante Konditionierung, also Lernen durch Belohnung und Bestrafung."],
+  ["Was beschreibt die Theorie der kognitiven Dissonanz (Festinger)?","Unbehagen durch widersprüchliche Überzeugungen oder Handlungen",["Die Unfähigkeit, sich an Gesichter zu erinnern","Die Aufteilung von Aufmerksamkeit auf zwei Aufgaben","Das Vergessen unangenehmer Erinnerungen"],"Menschen versuchen die Spannung zu verringern, oft indem sie ihre Einstellung an ihr Verhalten anpassen."],
+  ["Was untersuchte das Milgram-Experiment in den 1960er-Jahren?","Gehorsam gegenüber Autoritäten",["Konformität mit einer Gruppe","Hilfsverhalten in Notfällen","Rollenverhalten in einem simulierten Gefängnis"],"Konformität untersuchte Solomon Asch, das Gefängnisexperiment stammt von Philip Zimbardo."],
+  ["Welcher dieser Faktoren gehört NICHT zu den „Big Five“ der Persönlichkeit?","Intelligenz",["Gewissenhaftigkeit","Verträglichkeit","Neurotizismus"],"Die fünf Faktoren sind Offenheit, Gewissenhaftigkeit, Extraversion, Verträglichkeit und Neurotizismus."],
+  ["Wie viele Informationseinheiten fasst das Kurzzeitgedächtnis laut George Miller (1956) ungefähr?","7 ± 2",["3 ± 1","12 ± 3","20 ± 5"],"Neuere Forschung (z. B. Nelson Cowan) setzt die Kapazität eher bei etwa 4 Einheiten an."],
+  ["Was besagt der Bystander-Effekt?","Mit mehr Anwesenden sinkt die Wahrscheinlichkeit, dass der Einzelne hilft",["Zuschauer steigern die Leistung bei einfachen Aufgaben","Gruppen treffen riskantere Entscheidungen als Einzelne","Menschen helfen eher Fremden als Bekannten"],"Latané und Darley erforschten ihn nach dem Mord an Kitty Genovese 1964. Ein Grund ist die Verantwortungsdiffusion."],
+  ["Wer entwickelte die Bedürfnispyramide?","Abraham Maslow",["Carl Rogers","Alfred Adler","Erik Erikson"],"An der Spitze steht die Selbstverwirklichung. Maslow selbst hat das Modell nie als Pyramide gezeichnet."],
+  ["Was beschreibt der Dunning-Kruger-Effekt?","Wenig kompetente Menschen überschätzen ihr Können",["Experten unterschätzen immer ihre Fähigkeiten","Menschen erinnern sich besser an unerledigte Aufgaben","Wiederholte Aussagen wirken glaubwürdiger"],"Die Studie stammt von 1999. Wie stark der Effekt ist, wird heute methodisch diskutiert."],
+  ["Was ist der Halo-Effekt?","Ein auffälliges Merkmal prägt den Gesamteindruck einer Person",["Man überschätzt, wie sehr andere auf einen achten","Man hält Ereignisse im Nachhinein für vorhersehbar","Man bevorzugt Informationen, die die eigene Meinung bestätigen"],"Wer attraktiv ist, wird z. B. auch als intelligenter eingeschätzt. Die anderen Antworten beschreiben Spotlight-Effekt, Rückschaufehler und Bestätigungsfehler."],
+  ["Wer prägte das Konzept der „erlernten Hilflosigkeit“?","Martin Seligman",["Albert Bandura","Aaron T. Beck","B. F. Skinner"],"Seligman zeigte das Phänomen ab 1967 zunächst in Tierversuchen. Es gilt als Erklärungsmodell für Depression."],
+  ["Was zeigte Albert Banduras Bobo-Doll-Experiment?","Kinder ahmen beobachtetes aggressives Verhalten nach",["Kleinkinder bevorzugen weiche Mütterattrappen","Belohnung zerstört innere Motivation","Kinder können erst ab sechs Jahren Perspektiven wechseln"],"Bandura begründete damit die Theorie des Lernens am Modell. Die Attrappen-Versuche stammen von Harry Harlow."],
+  ["Welchen Mittelwert hat ein IQ-Test definitionsgemäß?","100 bei einer Standardabweichung von 15",["100 bei einer Standardabweichung von 30","50 bei einer Standardabweichung von 10","130 bei einer Standardabweichung von 15"],"Rund 68 % der Bevölkerung liegen zwischen 85 und 115. Ab 130 spricht man oft von Hochbegabung."]
+ ]},
+ {id:"pad",tab:"PÄD",name:"Pädagogik",c:"#5F6F12",q:[
+  ["Wer gründete 1840 den ersten „Kindergarten“?","Friedrich Fröbel",["Johann Heinrich Pestalozzi","Maria Montessori","Rudolf Steiner"],"Fröbel gründete ihn in Bad Blankenburg. Das Wort „Kindergarten“ wurde ins Englische übernommen."],
+  ["Welches Leitmotiv wird Maria Montessori zugeschrieben?","„Hilf mir, es selbst zu tun“",["„Lernen mit Kopf, Herz und Hand“","„Learning by doing“","„Lernen durch Lehren“"],"„Kopf, Herz und Hand“ geht auf Pestalozzi zurück, „Learning by doing“ wird mit John Dewey verbunden."],
+  ["Auf wen gehen die Waldorfschulen zurück?","Rudolf Steiner",["Friedrich Fröbel","Peter Petersen","Kurt Hahn"],"Die erste Waldorfschule wurde 1919 für Kinder der Arbeiter der Waldorf-Astoria-Zigarettenfabrik in Stuttgart gegründet."],
+  ["Welche Entwicklungsstufe folgt nach Piaget auf die präoperationale Phase?","Die konkret-operationale Phase",["Die sensomotorische Phase","Die formal-operationale Phase","Die postkonventionelle Phase"],"Die Reihenfolge lautet: sensomotorisch, präoperational, konkret-operational, formal-operational. „Postkonventionell“ stammt aus Kohlbergs Moralmodell."],
+  ["Was bezeichnet Wygotski als „Zone der nächsten Entwicklung“?","Was ein Kind mit Unterstützung, aber noch nicht allein schafft",["Den Zeitraum bis zum Schuleintritt","Das Lernpensum des nächsten Schuljahres","Die Phase der Pubertät"],"Lernen ist demnach dort am wirksamsten, wo Hilfe („Scaffolding“) ein Kind über sein aktuelles Können hinausführt."],
+  ["Was ordnet die Bloomsche Taxonomie?","Lernziele nach steigender kognitiver Komplexität",["Schulformen nach Leistungsniveau","Lerntypen nach Sinneskanälen","Fächer nach ihrer Bedeutung"],"Die überarbeitete Fassung reicht von Erinnern über Verstehen, Anwenden, Analysieren und Bewerten bis Erschaffen."],
+  ["Welcher Pädagoge und Philosoph ist eng mit „Learning by doing“ und der Reformpädagogik in den USA verbunden?","John Dewey",["B. F. Skinner","Jerome Bruner","Paulo Freire"],"Dewey betonte Erfahrung und Demokratie in der Schule. Paulo Freire schrieb die „Pädagogik der Unterdrückten“."],
+  ["Welche Organisation führt die PISA-Studien durch?","Die OECD",["Die UNESCO","Die Kultusministerkonferenz","Die Europäische Kommission"],"PISA testet seit 2000 im Dreijahresrhythmus (zuletzt mit Verschiebung) die Kompetenzen 15-Jähriger."],
+  ["Wer entwickelte ein bekanntes Stufenmodell der Moralentwicklung?","Lawrence Kohlberg",["Erik Erikson","Jerome Bruner","Howard Gardner"],"Kohlberg unterscheidet präkonventionelle, konventionelle und postkonventionelle Ebenen. Erikson beschrieb psychosoziale Krisen."],
+  ["Wer stellte die Theorie der multiplen Intelligenzen auf?","Howard Gardner",["Charles Spearman","Alfred Binet","Hans Eysenck"],"Gardner unterschied 1983 u. a. sprachliche, logisch-mathematische, räumliche und musikalische Intelligenz. Spearman vertrat dagegen einen Generalfaktor g."],
+  ["Was beschreibt der Pygmalion-Effekt (Rosenthal-Effekt)?","Erwartungen von Lehrkräften beeinflussen die Leistung der Lernenden",["Lernende überschätzen ihre Noten","Wiederholung verbessert das Langzeitgedächtnis","Gruppenarbeit senkt die Einzelleistung"],"Rosenthal und Jacobson berichteten 1968 davon. Die Effektstärke gilt heute als kleiner als zunächst angenommen."],
+  ["Wer verfasste die „Didactica magna“ und gilt als Vater der modernen Didaktik?","Johann Amos Comenius",["Johann Heinrich Pestalozzi","Johann Friedrich Herbart","Wilhelm von Humboldt"],"Comenius forderte im 17. Jh., „alle alles zu lehren“, auch Mädchen und Arme."],
+  ["Wer prägte das Bildungsideal der „Einheit von Forschung und Lehre“?","Wilhelm von Humboldt",["Alexander von Humboldt","Friedrich Schleiermacher","Johann Gottlieb Fichte"],"Wilhelm von Humboldt war an der Gründung der Berliner Universität 1810 maßgeblich beteiligt. Alexander war sein Bruder, der Naturforscher."],
+  ["Was versteht man unter formativer Leistungsbeurteilung?","Rückmeldung während des Lernprozesses, um das Lernen zu steuern",["Die Abschlussprüfung am Ende eines Kurses","Die Bewertung der Handschrift","Einen standardisierten Intelligenztest"],"Die abschließende Bewertung heißt summativ. Formatives Feedback gilt als besonders lernwirksam."],
+  ["Wer fasste in „Visible Learning“ (2008) über 800 Metaanalysen zu Lernerfolgsfaktoren zusammen?","John Hattie",["Andreas Schleicher","Carol Dweck","Robert Marzano"],"Hattie ordnete Einflussfaktoren nach Effektstärken. Carol Dweck ist für das Konzept des „Growth Mindset“ bekannt."]
+ ]},
+ {id:"med",tab:"MED",name:"Medizin",c:"#B0302D",q:[
+  ["Wer entdeckte 1901 die Blutgruppen des AB0-Systems?","Karl Landsteiner",["Robert Koch","Rudolf Virchow","Emil von Behring"],"Landsteiner erhielt dafür 1930 den Nobelpreis. Später entdeckte er auch den Rhesusfaktor mit."],
+  ["Welche Blutgruppe gilt bei Erythrozytenkonzentraten als Universalspender?","0 Rhesus-negativ",["AB Rhesus-positiv","A Rhesus-negativ","B Rhesus-positiv"],"Die roten Blutkörperchen von 0 negativ tragen weder A-, B- noch D-Antigene. AB positiv ist der Universalempfänger."],
+  ["In welchem Organ wird die Gallenflüssigkeit gebildet?","Leber",["Gallenblase","Bauchspeicheldrüse","Milz"],"Die Gallenblase speichert und konzentriert die Galle nur."],
+  ["Wie viele Knochen hat ein erwachsener Mensch typischerweise?","206",["186","212","256"],"Neugeborene haben deutlich mehr Knochenanlagen, von denen viele im Laufe der Entwicklung verschmelzen."],
+  ["Welcher Erreger verursacht Malaria?","Plasmodien (einzellige Parasiten)",["Bakterien der Gattung Borrelia","Ein Flavivirus","Mykobakterien"],"Sie werden von Anopheles-Mücken übertragen. Borrelien verursachen Borreliose, Flaviviren z. B. Dengue."],
+  ["Welche Herzklappe liegt zwischen linkem Vorhof und linker Kammer?","Mitralklappe",["Trikuspidalklappe","Aortenklappe","Pulmonalklappe"],"Die Trikuspidalklappe liegt auf der rechten Herzseite. Die Mitralklappe hat zwei Segel."],
+  ["Wer führte 1967 die erste Herztransplantation von Mensch zu Mensch durch?","Christiaan Barnard",["Michael DeBakey","Denton Cooley","Werner Forßmann"],"Die Operation fand in Kapstadt statt. Forßmann führte 1929 den ersten Herzkatheter am eigenen Körper ein."],
+  ["Wer entdeckte 1882 den Erreger der Tuberkulose?","Robert Koch",["Louis Pasteur","Rudolf Virchow","Paul Ehrlich"],"Koch erhielt dafür 1905 den Nobelpreis. Der 24. März ist heute Welttuberkulosetag."],
+  ["Wer erkannte, dass Händedesinfektion das Kindbettfieber drastisch senkt?","Ignaz Semmelweis",["Joseph Lister","Louis Pasteur","Florence Nightingale"],"Semmelweis führte 1847 in Wien Chlorkalk-Waschungen ein, wurde aber zu Lebzeiten kaum anerkannt. Lister begründete die antiseptische Chirurgie."],
+  ["Der Mangel an welchem Vitamin verursacht Skorbut?","Vitamin C",["Vitamin B1","Vitamin D","Vitamin A"],"Vitamin-B1-Mangel führt zu Beriberi, Vitamin-D-Mangel zu Rachitis."],
+  ["Was zeigt der Laborwert HbA1c an?","Den durchschnittlichen Blutzucker der letzten etwa 2–3 Monate",["Den aktuellen Blutzucker in diesem Moment","Den Eisengehalt im Blut","Die Nierenfunktion"],"Er misst den Anteil verzuckerten Hämoglobins. Da rote Blutkörperchen rund 120 Tage leben, spiegelt er einen längeren Zeitraum wider."],
+  ["Welche Zellen bilden Antikörper?","Plasmazellen",["T-Killerzellen","Erythrozyten","Thrombozyten"],"Plasmazellen entstehen aus aktivierten B-Lymphozyten. T-Killerzellen töten infizierte Zellen direkt."],
+  ["Wer entwickelte 1796 die erste wissenschaftlich beschriebene Impfung, gegen Pocken?","Edward Jenner",["Louis Pasteur","Emil von Behring","Robert Koch"],"Jenner nutzte Kuhpocken. Das Wort „Vakzine“ kommt von lateinisch vacca (Kuh). Pasteur impfte 1885 gegen Tollwut."],
+  ["Welches ist das größte Organ des menschlichen Körpers?","Die Haut",["Die Leber","Die Lunge","Der Dünndarm"],"Die Haut hat beim Erwachsenen etwa 1,5–2 m² Fläche. Die Leber ist das größte innere Organ."],
+  ["Wo wird beim Erwachsenen der Großteil der Blutzellen gebildet?","Im roten Knochenmark",["In der Milz","In der Leber","In den Lymphknoten"],"Beim Fötus übernehmen zeitweise Leber und Milz die Blutbildung."]
+ ]}
+];
+
+// ---------- Spielregeln ----------
+const RULES = {roundLen:10, meisterTime:20, xpTrain:10, xpMeister:15, xpBonusMax:5, xpMasterBonus:100, xpReview:5};
+const TITLES = [[1,"Neuling"],[3,"Wissbegierig"],[5,"Kenner"],[8,"Gelehrter"],[12,"Expertin/Experte"],[16,"Professor/in"],[20,"Universalgelehrt"]];
+const KEY = "universalgelehrt-v1";
+
+const QMAP = {};
+CATS.forEach(cat=>cat.q.forEach((row,i)=>{QMAP[cat.id+"-"+i]={id:cat.id+"-"+i,cat,q:row[0],right:row[1],wrong:row[2],ex:row[3]};}));
+
+// ---------- Speicher ----------
+function freshState(){return {xp:0,answered:0,correct:0,mastered:{},best:{},seen:{},wrong:[]};}
+let S = freshState();
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(freshState(),JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// ---------- Level ----------
+function levelInfo(xp){let L=1,acc=0,need=100;while(xp>=acc+need){acc+=need;L++;need=100+(L-1)*50;}return {L,into:xp-acc,need};}
+function titleFor(L){let t=TITLES[0][1];TITLES.forEach(([l,n])=>{if(L>=l)t=n;});return t;}
+
+// ---------- Hilfen ----------
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("de-DE");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600);}
+function show(view){["home","quiz","result"].forEach(v=>$(v).hidden=v!==view);window.scrollTo(0,0);}
+
+// ---------- Startseite ----------
+function renderHeader(){
+  const {L,into,need}=levelInfo(S.xp);
+  $("lvlNum").textContent=L; $("lvlTitle").textContent=titleFor(L);
+  const pct=Math.round(into/need*100);
+  $("xpbar").style.width=pct+"%"; $("xpbarWrap").setAttribute("aria-valuenow",pct);
+  $("xpText").textContent=fmt(into)+" / "+fmt(need)+" XP · gesamt "+fmt(S.xp);
+}
+function renderHome(){
+  renderHeader();
+  const m=Object.keys(S.mastered).length;
+  const rate=S.answered?Math.round(S.correct/S.answered*100):0;
+  const seen=Object.keys(S.seen).length;
+  $("stats").innerHTML=`<span>Gemeistert <b>${m}/${CATS.length}</b></span><span>Trefferquote <b>${rate} %</b></span><span>Fragen gesehen <b>${seen}/${Object.keys(QMAP).length}</b></span>`;
+  $("reviewCount").textContent=S.wrong.length;
+  $("btnReview").disabled=S.wrong.length===0;
+  $("cards").innerHTML=CATS.map(cat=>{
+    const best=S.best[cat.id]||0, done=!!S.mastered[cat.id];
+    const seenN=cat.q.filter((_,i)=>S.seen[cat.id+"-"+i]).length;
+    const pips=Array.from({length:RULES.roundLen},(_,i)=>`<i class="${i<best?"on":""}"></i>`).join("");
+    return `<article class="cat" style="--c:${cat.c}">
+      <span class="tab">${cat.tab}</span>
+      ${done?'<span class="crown">Meister</span>':""}
+      <h3>${esc(cat.name)}</h3>
+      <div class="meta"><span>Bestserie ${best}/${RULES.roundLen}</span><span>${seenN}/${cat.q.length} gesehen</span></div>
+      <div class="pips" aria-hidden="true">${pips}</div>
+      <div class="btns">
+        <button class="btn" data-train="${cat.id}">Training</button>
+        <button class="btn primary" data-meister="${cat.id}">Meister</button>
+      </div></article>`;
+  }).join("");
+}
+$("cards").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.train) start("train",b.dataset.train);
+  if(b.dataset.meister) start("meister",b.dataset.meister);
+});
+$("btnMix").onclick=()=>start("mix");
+$("btnReview").onclick=()=>start("review");
+$("btnReset").onclick=()=>{$("resetConfirm").hidden=false;};
+$("btnResetNo").onclick=()=>{$("resetConfirm").hidden=true;};
+$("btnResetYes").onclick=()=>{S=freshState();save();$("resetConfirm").hidden=true;renderHome();toast("Fortschritt gelöscht");};
+
+// ---------- Quiz ----------
+let R=null, tick=null;
+function buildItem(id){const b=QMAP[id];const opts=shuffle([b.right,...b.wrong]);return {id,cat:b.cat,q:b.q,opts,ci:opts.indexOf(b.right),ex:b.ex};}
+function start(mode,catId){
+  let ids;
+  if(mode==="mix") ids=shuffle(Object.keys(QMAP)).slice(0,RULES.roundLen);
+  else if(mode==="review") ids=shuffle(S.wrong).slice(0,RULES.roundLen);
+  else {
+    const cat=CATS.find(c=>c.id===catId);
+    const all=cat.q.map((_,i)=>cat.id+"-"+i);
+    // Training bevorzugt noch nicht gesehene Fragen
+    ids = mode==="train" ? [...shuffle(all.filter(id=>!S.seen[id])),...shuffle(all.filter(id=>S.seen[id]))].slice(0,RULES.roundLen) : shuffle(all).slice(0,RULES.roundLen);
+  }
+  if(!ids.length) return;
+  R={mode,catId,items:ids.map(buildItem),i:0,marks:[],xp:0,correct:0,missed:[],xpBefore:S.xp,failed:false};
+  show("quiz"); renderQ();
+}
+function modeLabel(){return {train:"Training",meister:"Meister-Challenge",mix:"Zufallsmix",review:"Fehlerkiste"}[R.mode];}
+function renderQ(){
+  const it=R.items[R.i];
+  const chip=$("qChip"); chip.style.setProperty("--c",it.cat.c);
+  chip.querySelector("span").textContent=(R.mode==="mix"||R.mode==="review"?it.cat.name+" · ":"")+modeLabel();
+  $("qInfo").textContent=R.mode==="meister"?"Ein Fehler beendet die Challenge":"+"+fmt(R.xp)+" XP in dieser Runde";
+  $("qProgress").innerHTML=R.items.map((_,k)=>`<i class="${k<R.i?R.marks[k]:k===R.i?"cur":""}"></i>`).join("");
+  $("qNum").textContent="Frage "+(R.i+1)+" von "+R.items.length;
+  $("qText").textContent=it.q;
+  $("qAnswers").innerHTML=it.opts.map((o,k)=>`<button class="ans" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o)}</span></button>`).join("");
+  $("qFeedback").innerHTML=""; $("qNext").innerHTML="";
+  R.locked=false;
+  clearInterval(tick);
+  const tm=$("qTimer");
+  if(R.mode==="meister"){
+    tm.hidden=false; tm.classList.remove("low");
+    R.t0=performance.now();
+    const bar=tm.querySelector("i");
+    tick=setInterval(()=>{
+      const left=RULES.meisterTime-(performance.now()-R.t0)/1000;
+      bar.style.width=Math.max(0,left/RULES.meisterTime*100)+"%";
+      tm.classList.toggle("low",left<6);
+      if(left<=0){clearInterval(tick);answer(-1);}
+    },100);
+  } else tm.hidden=true;
+}
+$("qAnswers").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b)answer(+b.dataset.k);});
+function answer(k){
+  if(R.locked) return; R.locked=true; clearInterval(tick);
+  const it=R.items[R.i], ok=k===it.ci;
+  S.answered++; S.seen[it.id]=1;
+  [...$("qAnswers").children].forEach((b,j)=>{b.disabled=true;if(j===it.ci)b.classList.add("right");else if(j===k)b.classList.add("wrong");else b.classList.add("dim");});
+  let gain=0;
+  if(ok){
+    S.correct++; R.correct++;
+    if(R.mode==="meister"){const left=Math.max(0,RULES.meisterTime-(performance.now()-R.t0)/1000);gain=RULES.xpMeister+Math.min(RULES.xpBonusMax,Math.floor(left/3));}
+    else if(R.mode==="review"){gain=RULES.xpReview;S.wrong=S.wrong.filter(x=>x!==it.id);}
+    else gain=RULES.xpTrain;
+  } else {
+    R.missed.push(it);
+    if(!S.wrong.includes(it.id)) S.wrong.push(it.id);
+  }
+  R.xp+=gain; S.xp+=gain; R.marks[R.i]=ok?"ok":"bad";
+  if(R.mode==="meister"){const run=ok?R.i+1:R.i; if(run>(S.best[R.catId]||0)) S.best[R.catId]=run;}
+  save(); renderHeader();
+  const head = k===-1?"Zeit abgelaufen":ok?"Richtig"+(gain?" · +"+gain+" XP":""):"Leider falsch";
+  $("qFeedback").innerHTML=`<div class="feedback" style="--fb:var(${ok?"--ok":"--bad"})"><strong>${head}</strong><p>${ok?"":"Richtig ist: <b>"+esc(it.opts[it.ci])+"</b>. "}${esc(it.ex)}</p></div>`;
+  const last=R.i===R.items.length-1;
+  const fail=R.mode==="meister"&&!ok;
+  if(fail) R.failed=true;
+  const label=fail?"Challenge beenden":last?"Auswertung":"Nächste Frage";
+  $("qNext").innerHTML=`<button class="btn primary" id="btnNext">${label} ↵</button>`;
+  $("btnNext").onclick=next; $("btnNext").focus({preventScroll:true});
+}
+function next(){
+  if(R.failed||R.i===R.items.length-1) return finish();
+  R.i++; renderQ();
+}
+function finish(){
+  clearInterval(tick);
+  let bonus=0, medal="";
+  const won=R.mode==="meister"&&!R.failed&&R.correct===R.items.length;
+  if(won){
+    const first=!S.mastered[R.catId];
+    bonus=first?RULES.xpMasterBonus:Math.round(RULES.xpMasterBonus/4);
+    S.mastered[R.catId]=Date.now(); S.xp+=bonus; R.xp+=bonus;
+    medal=`<div class="medal">${first?"Kategorie gemeistert":"Meistertitel verteidigt"}</div>`;
+  }
+  save();
+  const before=levelInfo(R.xpBefore).L, after=levelInfo(S.xp).L;
+  const cat=CATS.find(c=>c.id===R.catId);
+  const answered=R.marks.length;
+  let verdict;
+  if(R.mode==="meister") verdict = won?`Zehn von zehn, ohne Fehler. ${esc(cat.name)} gehört dir.`:`Die Serie endete nach ${R.correct} richtigen Antworten. Für den Meistertitel brauchst du ${RULES.roundLen} in Folge.`;
+  else if(R.mode==="review") verdict = S.wrong.length?`Noch ${S.wrong.length} Fragen in der Fehlerkiste.`:"Die Fehlerkiste ist leer.";
+  else verdict = R.correct>=8?"Starke Runde.":R.correct>=5?"Solide. Die Erklärungen unten helfen beim nächsten Mal.":"Schwierige Runde. Die verpassten Fragen liegen jetzt in der Fehlerkiste.";
+  $("result").innerHTML=`
+    <span class="eyebrow">${modeLabel()}${cat?" · "+esc(cat.name):""}</span>
+    <div class="big mono">${R.correct}/${answered}</div>
+    ${medal}
+    <p class="verdict">${verdict}</p>
+    ${after>before?`<div class="levelup">Level ${after} erreicht: ${titleFor(after)}</div>`:""}
+    <div class="rgrid">
+      <div><b>+${fmt(R.xp)}</b><span>XP verdient${bonus?" (inkl. "+bonus+" Bonus)":""}</span></div>
+      <div><b>${answered?Math.round(R.correct/answered*100):0} %</b><span>richtig</span></div>
+      <div><b>${after}</b><span>dein Level</span></div>
+    </div>
+    <div class="next" style="justify-content:flex-start">
+      <button class="btn primary" id="btnAgain">Nochmal</button>
+      <button class="btn" id="btnHome">Zur Übersicht</button>
+    </div>
+    ${R.missed.length?`<div class="missed"><h3>Das solltest du dir merken</h3><ul>${R.missed.map(m=>`<li>${esc(m.q)}<br><span>${esc(m.opts[m.ci])}</span></li>`).join("")}</ul></div>`:""}`;
+  const again={mode:R.mode,cat:R.catId};
+  $("btnAgain").onclick=()=>{ if(again.mode==="review"&&!S.wrong.length){renderHome();show("home");return;} start(again.mode,again.cat); };
+  $("btnHome").onclick=()=>{renderHome();show("home");};
+  show("result");
+}
+$("btnQuit").onclick=()=>{clearInterval(tick);R=null;renderHome();show("home");};
+
+// Tastatur: 1–4 antworten, Enter weiter
+document.addEventListener("keydown",e=>{
+  if($("quiz").hidden||!R) return;
+  if(!R.locked&&/^[1-4]$/.test(e.key)){const k=+e.key-1;if(k<R.items[R.i].opts.length)answer(k);}
+  else if(R.locked&&e.key==="Enter"&&document.activeElement?.id!=="btnNext"){e.preventDefault();next();}
+});
+
+renderHome();
+</script>
+
+</body>
+</html>
